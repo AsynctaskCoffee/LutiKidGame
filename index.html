@@ -549,6 +549,66 @@
       color: #a16207;
     }
 
+    /* Word Train Prompt (Picture + Step-by-Step Letter Tiles) */
+    .word-prompt-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .word-prompt-emoji {
+      font-size: 46px;
+      line-height: 1;
+      flex-shrink: 0;
+      cursor: pointer;
+      filter: drop-shadow(0 4px 5px rgba(0,0,0,0.14));
+    }
+
+    .word-tiles {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .word-tile {
+      width: clamp(32px, 8.6vw, 44px);
+      height: clamp(38px, 9.6vw, 48px);
+      border-radius: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(20px, 5.4vw, 27px);
+      font-weight: 900;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+    }
+
+    .word-tile.done {
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      border: 3px solid #ffffff;
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(22, 163, 74, 0.35);
+      text-shadow: 0 2px 2px rgba(0,0,0,0.22);
+    }
+
+    .word-tile.current {
+      background: linear-gradient(180deg, #fef08a, #facc15);
+      border: 3px solid #ca8a04;
+      color: #854d0e;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45), 0 4px 10px rgba(202, 138, 4, 0.35);
+      animation: pulseRing 1.35s ease-in-out infinite;
+      cursor: pointer;
+    }
+
+    .word-tile.upcoming {
+      background: #f1f5f9;
+      border: 3px dashed #cbd5e1;
+      color: #94a3b8;
+    }
+
     .progress-dots {
       display: flex;
       align-items: center;
@@ -1002,6 +1062,8 @@
       .prompt-big-emoji { font-size: 38px; }
       .pattern-dot { width: 32px; height: 32px; font-size: 17px; }
       .prompt-combo-badge { height: 44px; min-width: 48px; font-size: 24px; }
+      .word-prompt-emoji { font-size: 34px; }
+      .word-tile { width: 32px; height: 34px; font-size: 19px; border-radius: 10px; }
       #bottomDock { padding: 4px 10px 8px; }
       .answer-wagon { width: 76px; height: 64px; font-size: 30px; border-width: 4px; border-radius: 18px; }
       .answer-wagon::before, .answer-wagon::after { width: 16px; height: 16px; bottom: -8px; }
@@ -1218,6 +1280,94 @@
       de: ['', 'Eins', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn']
     };
 
+    // Clear child-friendly phonetic pronunciation for every TR & DE letter
+    const LETTER_PHONETIC = {
+      tr: {
+        A:'A', B:'Be', C:'Ce', Ç:'Çe', D:'De', E:'E', F:'Fe', G:'Ge', Ğ:'Yumuşak Ge',
+        H:'He', I:'I', İ:'İ', J:'Je', K:'Ke', L:'Le', M:'Me', N:'Ne', O:'O', Ö:'Ö',
+        P:'Pe', R:'Re', S:'Se', Ş:'Şe', T:'Te', U:'U', Ü:'Ü', V:'Ve', Y:'Ye', Z:'Ze'
+      },
+      de: {
+        A:'A', Ä:'Ä', B:'Be', C:'Ze', D:'De', E:'E', F:'Ef', G:'Ge', H:'Ha', I:'I',
+        J:'Jot', K:'Ka', L:'El', M:'Em', N:'En', O:'O', Ö:'Ö', P:'Pe', Q:'Ku', R:'Er',
+        S:'Es', ß:'Eszett', T:'Te', U:'U', Ü:'Ü', V:'Vau', W:'We', X:'Ix', Y:'Ypsilon', Z:'Zet'
+      }
+    };
+
+    // 5-year-old storybook, kindergarten/school & friend playtime word bank (3-5 letters)
+    const WORD_BANK = {
+      tr: [
+        { word: 'TOP',   emoji: '⚽', easy: true },
+        { word: 'AYI',   emoji: '🧸', easy: true },
+        { word: 'ARI',   emoji: '🐝', easy: true },
+        { word: 'KUŞ',   emoji: '🐦', easy: true, special: true },
+        { word: 'KUM',   emoji: '🏖️', easy: true },
+        { word: 'SÜT',   emoji: '🥛', easy: true, special: true },
+        { word: 'MUZ',   emoji: '🍌', easy: true },
+        { word: 'FİL',   emoji: '🐘', easy: true, special: true },
+        { word: 'KEK',   emoji: '🧁', easy: true },
+        { word: 'TREN',  emoji: '🚂', easy: false },
+        { word: 'KEDİ',  emoji: '🐱', easy: false, special: true },
+        { word: 'ELMA',  emoji: '🍎', easy: false },
+        { word: 'OKUL',  emoji: '🏫', easy: false },
+        { word: 'OYUN',  emoji: '🎲', easy: false },
+        { word: 'PARK',  emoji: '🛝', easy: false },
+        { word: 'KALE',  emoji: '🏰', easy: false },
+        { word: 'GEMİ',  emoji: '⛵', easy: false, special: true },
+        { word: 'UÇAK',  emoji: '✈️', easy: false, special: true },
+        { word: 'DİNO',  emoji: '🦖', easy: false, special: true },
+        { word: 'BOYA',  emoji: '🎨', easy: false },
+        { word: 'AĞAÇ',  emoji: '🌳', easy: false, special: true },
+        { word: 'KÖPEK', emoji: '🐶', easy: false, special: true },
+        { word: 'BALON', emoji: '🎈', easy: false },
+        { word: 'GÜNEŞ', emoji: '☀️', easy: false, special: true },
+        { word: 'KİTAP', emoji: '📖', easy: false, special: true },
+        { word: 'ROBOT', emoji: '🤖', easy: false },
+        { word: 'ASLAN', emoji: '🦁', easy: false },
+        { word: 'ÇİÇEK', emoji: '🌸', easy: false, special: true },
+        { word: 'PASTA', emoji: '🎂', easy: false },
+        { word: 'BULUT', emoji: '☁️', easy: false }
+      ],
+      de: [
+        { word: 'ZUG',   emoji: '🚂', easy: true },
+        { word: 'BÄR',   emoji: '🧸', easy: true, special: true },
+        { word: 'EIS',   emoji: '🍦', easy: true },
+        { word: 'BUS',   emoji: '🚌', easy: true },
+        { word: 'KUH',   emoji: '🐄', easy: true },
+        { word: 'WAL',   emoji: '🐳', easy: true },
+        { word: 'HUT',   emoji: '🎩', easy: true },
+        { word: 'BALL',  emoji: '⚽', easy: false },
+        { word: 'KITA',  emoji: '🏫', easy: false },
+        { word: 'HUND',  emoji: '🐶', easy: false },
+        { word: 'DINO',  emoji: '🦖', easy: false },
+        { word: 'AUTO',  emoji: '🚗', easy: false },
+        { word: 'BUCH',  emoji: '📖', easy: false },
+        { word: 'BURG',  emoji: '🏰', easy: false },
+        { word: 'BAUM',  emoji: '🌳', easy: false },
+        { word: 'BOOT',  emoji: '⛵', easy: false },
+        { word: 'MAUS',  emoji: '🐭', easy: false },
+        { word: 'LÖWE',  emoji: '🦁', easy: false, special: true },
+        { word: 'IGEL',  emoji: '🦔', easy: false },
+        { word: 'ENTE',  emoji: '🦆', easy: false },
+        { word: 'SAND',  emoji: '🏖️', easy: false },
+        { word: 'PARK',  emoji: '🛝', easy: false },
+        { word: 'BROT',  emoji: '🍞', easy: false },
+        { word: 'APFEL', emoji: '🍎', easy: false },
+        { word: 'KATZE', emoji: '🐱', easy: false },
+        { word: 'SONNE', emoji: '☀️', easy: false },
+        { word: 'BLUME', emoji: '🌸', easy: false },
+        { word: 'SPIEL', emoji: '🎲', easy: false },
+        { word: 'STERN', emoji: '⭐', easy: false },
+        { word: 'WOLKE', emoji: '☁️', easy: false },
+        { word: 'TIGER', emoji: '🐯', easy: false },
+        { word: 'KRONE', emoji: '👑', easy: false },
+        { word: 'FARBE', emoji: '🎨', easy: false },
+        { word: 'ÜBUNG', emoji: '🎨', easy: false, special: true },
+        { word: 'KÄFER', emoji: '🐞', easy: false, special: true },
+        { word: 'MÜTZE', emoji: '🧢', easy: false, special: true }
+      ]
+    };
+
     const LETTER_BANK = {
       tr: [
         { ch: 'A', emoji: '🐝', word: 'Arı',     phonetic: 'A' },
@@ -1322,21 +1472,21 @@
     const LEVELS = [
       { id: 1,  ico: '🌈', type: 'color_find',  choices: 2 },
       { id: 2,  ico: '🔢', type: 'count',       min: 1, max: 3, choices: 2 },
-      { id: 3,  ico: '🔤', type: 'letter_word', choices: 2, easy: true },
+      { id: 3,  ico: '📖', type: 'word_train',  choices: 2, easy: true },
       { id: 4,  ico: '🍓', type: 'color_obj',   choices: 2 },
       { id: 5,  ico: '🔢', type: 'sequence',    min: 1, max: 5, choices: 3 },
       { id: 6,  ico: '🌈', type: 'pattern',     choices: 3 },
-      { id: 7,  ico: '🔤', type: 'letter_find', choices: 3, easy: true },
+      { id: 7,  ico: '🧸', type: 'word_train',  choices: 3, maxLen: 4 },
       { id: 8,  ico: '🔢', type: 'count',       min: 3, max: 5, choices: 3 },
       { id: 9,  ico: '🎨', type: 'combo_num',   min: 1, max: 5, choices: 3 },
-      { id: 10, ico: '⭐', type: 'letter_word', choices: 3 },
+      { id: 10, ico: '🏰', type: 'word_train',  choices: 3 },
       { id: 11, ico: '🔢', type: 'sequence',    min: 3, max: 8, choices: 3 },
       { id: 12, ico: '🌈', type: 'pattern',     choices: 3 },
       { id: 13, ico: '🔢', type: 'count',       min: 5, max: 7, choices: 3 },
       { id: 14, ico: '🎨', type: 'combo_let',   choices: 3 },
       { id: 15, ico: '🐸', type: 'color_obj',   choices: 3 },
       { id: 16, ico: '🔢', type: 'sequence',    min: 5, max: 10, choices: 3 },
-      { id: 17, ico: '🔤', type: 'letter_spec', choices: 3 },
+      { id: 17, ico: '🌸', type: 'word_train',  choices: 3, specialOnly: true },
       { id: 18, ico: '🔢', type: 'count',       min: 7, max: 10, choices: 3 },
       { id: 19, ico: '🎨', type: 'combo_num',   min: 4, max: 10, choices: 3 },
       { id: 20, ico: '🏆', type: 'final_mix',   choices: 3 }
@@ -1348,7 +1498,7 @@
         advBadge: (lv) => `Bölüm ${lv} / 20`,
         colors: 'Renkler',
         numbers: 'Sayılar',
-        letters: 'Harfler',
+        letters: 'Kelime Treni',
         free: 'Serbest',
         levelsTitle: 'Macera Haritası',
         garageTitle: 'Tren Garajı',
@@ -1359,14 +1509,19 @@
         tunnelSay: 'Vuuu! Tünelden geçiyoruz!',
         great: ['Harika!', 'Süper!', 'Bravo!', 'Aferin!', 'Yaşasın!'],
         tryAgain: (picked) => `Bu ${picked}. Hadi bir daha bakalım!`,
-        freeClear: 'Vagonlar temizlendi!'
+        freeClear: 'Vagonlar temizlendi!',
+        wordIntro: (word, first) => `${word}! Haydi trene ${word} yükleyelim! İlk harf: ${first}!`,
+        wordNext: (letter) => `Süper! Şimdi: ${letter}!`,
+        wordLast: (letter) => `Harika! Son harf: ${letter}!`,
+        wordRepeat: (word, letter) => `${word}! Sırada ${letter} harfi var!`,
+        wordDone: (word, praise) => `${word}! ${praise}`
       },
       de: {
         advTitle: '20 Level Abenteuer',
         advBadge: (lv) => `Level ${lv} / 20`,
         colors: 'Farben',
         numbers: 'Zahlen',
-        letters: 'Buchstaben',
+        letters: 'Wörter-Zug',
         free: 'Freie Fahrt',
         levelsTitle: 'Abenteuer-Karte',
         garageTitle: 'Lok-Garage',
@@ -1377,7 +1532,12 @@
         tunnelSay: 'Tuuut! Wir fahren durch den Tunnel!',
         great: ['Super!', 'Klasse!', 'Bravo!', 'Toll!', 'Juhu!'],
         tryAgain: (picked) => `Das ist ${picked}. Versuch es nochmal!`,
-        freeClear: 'Alle Wagen abgekoppelt!'
+        freeClear: 'Alle Wagen abgekoppelt!',
+        wordIntro: (word, first) => `${word}! Lass uns ${word} auf den Zug laden! Erster Buchstabe: ${first}!`,
+        wordNext: (letter) => `Super! Jetzt: ${letter}!`,
+        wordLast: (letter) => `Klasse! Letzter Buchstabe: ${letter}!`,
+        wordRepeat: (word, letter) => `${word}! Jetzt kommt das ${letter}!`,
+        wordDone: (word, praise) => `${word}! ${praise}`
       }
     };
 
@@ -1410,6 +1570,7 @@
       wrongTries: 0,
       busy: false,
       currentTask: null,
+      recentWords: [],
       freeSpeedIdx: 1, // 0: stop, 1: slow, 2: medium, 3: fast
       freeWagons: [
         { label: '1', colorObj: COLORS[0], hop: 0 },
@@ -2370,7 +2531,19 @@
       drawRoundRect(x + 2, gy - 20, w - 4, 11, 4);
       ctx.fill();
 
-      if (isSlot) {
+      if (cfg.isPending) {
+        // Upcoming waiting wagon outline for multi-wagon Word Train
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        drawRoundRect(x, gy - 18 - h, w, h, 16);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 6]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      } else if (isSlot) {
         const pulse = 1 + Math.sin(t * 0.008) * 0.05;
         ctx.save();
         ctx.translate(x + w / 2, gy - 18 - h / 2);
@@ -2893,15 +3066,30 @@
       return state.lang === 'de' ? c.de : c.tr;
     }
 
+    function letterPhonetic(ch) {
+      return (LETTER_PHONETIC[state.lang] && LETTER_PHONETIC[state.lang][ch]) || ch;
+    }
+
     function speakTileLabel(label) {
       const n = parseInt(label, 10);
       if (!isNaN(n) && n >= 1 && n <= 10) {
         voice.speak(NUM_WORDS[state.lang][n], true);
       } else {
-        const bank = [...LETTER_BANK[state.lang], ...SPECIAL_LETTERS[state.lang]];
-        const found = bank.find(item => item.ch === label);
-        voice.speak(found ? found.phonetic : label, true);
+        voice.speak(letterPhonetic(label), true);
       }
+    }
+
+    function buildWordStepOptions(targetChar, choiceCount) {
+      const alphabet = Object.keys(LETTER_PHONETIC[state.lang]).filter(ch => ch !== targetChar && ch !== 'ß' && ch !== 'Ğ');
+      const distractors = pickDistinct(alphabet, Math.max(1, choiceCount - 1));
+      const palette = shuffle(COLORS);
+      return shuffle([targetChar, ...distractors]).map((ch, idx) => ({
+        id: ch,
+        label: ch,
+        colorObj: palette[idx % palette.length],
+        correct: ch === targetChar,
+        spoken: letterPhonetic(ch)
+      }));
     }
 
     function buildTask(spec) {
@@ -2909,7 +3097,44 @@
       const choices = spec.choices || 3;
       let type = spec.type;
       if (type === 'final_mix') {
-        type = pickRandom(['pattern', 'count', 'letter_word', 'combo_num', 'color_obj']);
+        type = pickRandom(['pattern', 'count', 'word_train', 'combo_num', 'color_obj']);
+      }
+
+      // 0. WORD TRAIN (Storybook & 5yo daily-life words built wagon-by-wagon!)
+      if (type === 'word_train') {
+        let pool = WORD_BANK[lang].slice();
+        if (spec.easy) pool = pool.filter(w => w.easy);
+        else if (spec.specialOnly) pool = pool.filter(w => w.special);
+        else if (spec.maxLen) pool = pool.filter(w => w.word.length <= spec.maxLen);
+        if (!pool.length) pool = WORD_BANK[lang].slice();
+
+        const fresh = pool.filter(w => !state.recentWords.includes(w.word));
+        const entry = pickRandom(fresh.length ? fresh : pool);
+        state.recentWords.push(entry.word);
+        if (state.recentWords.length > 10) state.recentWords.shift();
+
+        const letters = Array.from(entry.word);
+        const L = letters.length;
+        // Arrange left-to-right behind locomotive: wagon index (L-1) is leftmost (letter 0), index 0 is rightmost
+        const trainWagons = letters.map((_, wIdx) => {
+          const letterPos = L - 1 - wIdx;
+          return letterPos === 0 ? { isSlot: true } : { isPending: true };
+        });
+
+        const spokenWord = entry.word.charAt(0) + entry.word.slice(1).toLocaleLowerCase(lang === 'tr' ? 'tr-TR' : 'de-DE');
+        const firstSound = letterPhonetic(letters[0]);
+        return {
+          kind: 'word_train',
+          word: entry.word,
+          spokenWord,
+          emoji: entry.emoji,
+          letters,
+          stepIndex: 0,
+          choiceCount: choices,
+          promptText: UI_TEXT[lang].wordIntro(spokenWord, firstSound),
+          trainWagons,
+          options: buildWordStepOptions(letters[0], choices)
+        };
       }
 
       // 1. SIMPLE COLOR FIND ("Mavi vagonu bul!" / "Finde den blauen Wagen!")
@@ -3290,6 +3515,42 @@
         badge.style.background = 'linear-gradient(180deg, #fbbf24, #ea580c)';
         badge.textContent = task.targetChar;
         box.appendChild(badge);
+      } else if (task.kind === 'word_train') {
+        const wrap = document.createElement('div');
+        wrap.className = 'word-prompt-wrap';
+
+        const em = document.createElement('div');
+        em.className = 'word-prompt-emoji float-slow';
+        em.textContent = task.emoji;
+        em.addEventListener('click', () => {
+          sound.init();
+          sound.playPop(2);
+          const curCh = task.letters[Math.min(task.stepIndex, task.letters.length - 1)];
+          voice.speak(UI_TEXT[state.lang].wordRepeat(task.spokenWord, letterPhonetic(curCh)), true);
+        });
+        wrap.appendChild(em);
+
+        const tilesRow = document.createElement('div');
+        tilesRow.className = 'word-tiles';
+        task.letters.forEach((ch, idx) => {
+          const tile = document.createElement('div');
+          if (idx < task.stepIndex) {
+            tile.className = 'word-tile done';
+          } else if (idx === task.stepIndex) {
+            tile.className = 'word-tile current';
+            tile.addEventListener('click', () => {
+              sound.init();
+              sound.playPop(4);
+              voice.speak(letterPhonetic(ch), true);
+            });
+          } else {
+            tile.className = 'word-tile upcoming';
+          }
+          tile.textContent = ch;
+          tilesRow.appendChild(tile);
+        });
+        wrap.appendChild(tilesRow);
+        box.appendChild(wrap);
       }
     }
 
@@ -3440,9 +3701,74 @@
       if (idx !== -1) {
         world.taskWagons[idx] = { label: opt.label, colorObj: opt.colorObj, hop: 1 };
       }
-      spawnConfetti(slot.x + slot.w / 2, slot.y + slot.h / 2, 34);
-      hopTrain(false);
+      spawnConfetti(slot.x + slot.w / 2, slot.y + slot.h / 2, 26);
 
+      const task = state.currentTask;
+
+      // Multi-wagon Word Train: advance letter-by-letter until the entire word is loaded!
+      if (task && task.kind === 'word_train') {
+        task.stepIndex++;
+        const L = task.letters.length;
+
+        if (task.stepIndex < L) {
+          // Unlock the next wagon in left-to-right order
+          const nextWagonIdx = L - 1 - task.stepIndex;
+          if (world.taskWagons[nextWagonIdx]) {
+            world.taskWagons[nextWagonIdx] = { isSlot: true };
+          }
+          const nextChar = task.letters[task.stepIndex];
+          const nextSound = letterPhonetic(nextChar);
+          const isLast = task.stepIndex === L - 1;
+
+          task.options = buildWordStepOptions(nextChar, task.choiceCount);
+          task.promptText = UI_TEXT[state.lang].wordRepeat(task.spokenWord, nextSound);
+          state.wrongTries = 0;
+
+          renderPromptVisual(task);
+          setTimeout(() => {
+            if (state.currentTask !== task) return;
+            renderAnswerWagons(task);
+            state.busy = false;
+            voice.speak(
+              isLast ? UI_TEXT[state.lang].wordLast(nextSound) : UI_TEXT[state.lang].wordNext(nextSound),
+              true
+            );
+          }, 320);
+          return;
+        }
+
+        // All wagons of the word are now loaded! Celebrate with a left-to-right hop wave!
+        renderPromptVisual(task);
+        el.answerRow.innerHTML = '';
+        state.stars += 2;
+        persistSave();
+        syncLabels();
+
+        for (let step = 0; step < L; step++) {
+          const wIdx = L - 1 - step;
+          setTimeout(() => {
+            if (world.taskWagons[wIdx]) world.taskWagons[wIdx].hop = 1;
+            sound.playPop(step);
+          }, 200 + step * 210);
+        }
+
+        const waveDoneMs = 260 + L * 210;
+        setTimeout(() => {
+          hopTrain(true);
+          sound.playSuccess();
+          spawnConfetti(world.w * 0.5, getRailY() - 60, 44);
+          voice.speak(UI_TEXT[state.lang].wordDone(task.spokenWord, pickRandom(UI_TEXT[state.lang].great)), true);
+          world.targetSpeed = 4.2;
+        }, waveDoneMs);
+
+        setTimeout(() => {
+          advanceAfterTaskComplete();
+        }, waveDoneMs + 1500);
+        return;
+      }
+
+      // Standard single-wagon task completion
+      hopTrain(false);
       state.stars += 1;
       persistSave();
       syncLabels();
@@ -3454,22 +3780,26 @@
       }, 220);
 
       setTimeout(() => {
-        state.qIndex++;
-        if (state.mode === 'adventure') {
-          if (state.qIndex >= state.qPerLevel) {
-            finishAdventureLevel();
-          } else {
-            loadNextQuestion();
-          }
-        } else {
-          // Endless category modes: real mountain tunnel every 2 questions!
-          if (state.qIndex % 2 === 0) {
-            triggerTunnel(() => loadNextQuestion(), true);
-          } else {
-            loadNextQuestion();
-          }
-        }
+        advanceAfterTaskComplete();
       }, 1350);
+    }
+
+    function advanceAfterTaskComplete() {
+      state.qIndex++;
+      if (state.mode === 'adventure') {
+        if (state.qIndex >= state.qPerLevel) {
+          finishAdventureLevel();
+        } else {
+          loadNextQuestion();
+        }
+      } else {
+        // Endless category modes: real mountain tunnel every 2 questions!
+        if (state.qIndex % 2 === 0) {
+          triggerTunnel(() => loadNextQuestion(), true);
+        } else {
+          loadNextQuestion();
+        }
+      }
     }
 
     function finishAdventureLevel() {
@@ -3509,7 +3839,10 @@
       } else if (state.mode === 'numbers') {
         spec = { type: pickRandom(['count', 'sequence', 'combo_num']), min: 1, max: 8, choices: 3 };
       } else {
-        spec = { type: pickRandom(['letter_word', 'letter_find', 'combo_let']), choices: 3 };
+        // Kelime Treni / Wörter-Zug: start easy with 3-letter words, then mix all storybook & friend words!
+        spec = state.qIndex === 0
+          ? { type: 'word_train', easy: true, choices: 2 }
+          : { type: 'word_train', choices: 3 };
       }
 
       const task = buildTask(spec);
