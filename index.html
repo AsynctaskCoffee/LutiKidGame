@@ -112,20 +112,13 @@
       filter: grayscale(0.7);
     }
 
-    .star-pill {
-      height: 44px;
-      padding: 0 12px;
-      border-radius: 16px;
-      border: 3px solid #ffffff;
-      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
-      color: #78350f;
-      font-size: 1.1rem;
-      font-weight: 900;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      box-shadow: 0 4px 0 rgba(120, 53, 15, 0.35);
-      cursor: pointer;
+    .hud-btn.music-beat {
+      animation: musicBounce 0.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes musicBounce {
+      0% { transform: scale(1) rotate(-3deg); }
+      100% { transform: scale(1.09) rotate(3deg); }
     }
 
     .level-pill {
@@ -1304,31 +1297,35 @@
         selected: 'Seçili ✓',
         use: 'Seç',
         winPraise: ['Harikasın!', 'Süpersin!', 'Aferin sana!', 'Yaşasın!'],
-        welcome: 'Çuf çuf! Merhaba küçük makinist! Haydi maceraya çıkalım!',
-        tunnelSay: 'Tünel geliyor! Hazır mısın?',
-        great: ['Harika!', 'Süper!', 'Bravo!', 'Aferin!', 'Çok güzel!', 'Yaşasın!'],
-        tryAgain: (picked) => `Hihi, bu ${picked}. Haydi bir daha bakalım!`,
-        freeClear: 'Vagonlar boşaldı!',
+        welcome: 'Çuf çuf! Düüt düüt! Merhaba küçük makinist! Haydi oynayalım!',
+        tunnelSay: 'Hoop! Tünel geliyor! Düüt düüt!',
+        great: ['Yaşasın!', 'Harika!', 'Süper!', 'Bravo!', 'Aferin!', 'Yuppi!'],
+        tryAgain: (picked) => `Hihi! Bu ${picked}! Bir daha bakalım!`,
+        freeClear: 'Hoop! Vagonlar uçtu!',
         wordIntro: (word, first) => `${word}! İlk harf, ${first}!`,
-        wordNext: (letter) => `Harika! Şimdi, ${letter}!`,
+        wordNext: (letter) => `Yuppi! Şimdi, ${letter}!`,
         wordLast: (letter) => `Süper! Son harf, ${letter}!`,
         wordRepeat: (word, letter) => `${word}! ${letter} harfini bulalım!`,
         wordDone: (word, praise) => `${word}! ${praise}`,
-        askColor: (c) => `${c.tr} vagonu bulalım!`,
-        askObjColor: (c) => `Bu hangi renk? ${c.tr} vagonu bul!`,
-        askPattern: () => `Sıradaki renk hangisi? Haydi bakalım!`,
-        askCount: () => `Kaç tane var? Dokunup birlikte sayalım!`,
-        askSeq: (a, b) => `${NUM_WORDS.tr[a]}, ${NUM_WORDS.tr[b]}... Sırada hangi sayı var?`,
+        askColor: (c) => `Haydi! ${c.tr} vagonu bulalım!`,
+        askObjColor: (c) => `Bu hangi renk? ${c.tr}!`,
+        askPattern: () => `Sıradaki renk hangisi? Haydi bul!`,
+        askCount: () => `Kaç tane var? Dokun ve say!`,
+        askSeq: (a, b) => `${NUM_WORDS.tr[a]}, ${NUM_WORDS.tr[b]}... Sırada ne var?`,
         askColorNum: (c, n) => `${c.tr} ${NUM_WORDS.tr[n]} vagonunu bul!`,
         iosFsTip: 'iPhone tam ekran için: Paylaş (⬆️) → Ana Ekrana Ekle',
-        audioTitle: 'Ses & Müzik Ayarları',
+        audioTitle: 'Ses & Jenerik Ayarları',
         musicLbl: 'Jenerik Müziği',
-        sfxLbl: 'Tren & Efektler',
+        sfxLbl: 'Çizgi Film Efektleri',
         voiceLbl: 'Konuşma Sesi',
         speedLbl: 'Konuşma Hızı',
+        pitchLbl: 'Çizgi Film Tonu',
+        songLbl: 'Jenerik Şarkısı',
+        song1: '🚂 Neşeli Tren Jeneriği',
+        song2: '🎪 Lunapark & Sirk',
         autoVoice: 'En Doğal Ses (Otomatik)',
-        testVoice: '🔊 Sesi Dene',
-        testSample: 'Çuf çuf! Merhaba, ben senin oyun treninim! Haydi oynayalım!'
+        testVoice: '🔊 Çizgi Film Sesini Dene',
+        testSample: 'Çuf çuf! Düüt düüt! Merhaba küçük makinist! Haydi oynayalım!'
       },
       de: {
         advTitle: '20 Level Abenteuer',
@@ -1341,101 +1338,56 @@
         garageTitle: 'Lok-Garage',
         selected: 'Aktiv ✓',
         use: 'Wählen',
-        winPraise: ['Super gemacht!', 'Klasse!', 'Toll!', 'Bravo!'],
-        welcome: 'Tschu tschu! Hallo kleiner Lokführer! Los geht das Abenteuer!',
-        tunnelSay: 'Achtung, ein Tunnel! Los geht es!',
-        great: ['Super!', 'Klasse!', 'Bravo!', 'Toll!', 'Juhu!', 'Wunderbar!'],
-        tryAgain: (picked) => `Hihi, das ist ${picked}. Versuch es nochmal!`,
-        freeClear: 'Alle Wagen sind ab!',
+        winPraise: ['Super gemacht!', 'Klasse!', 'Toll!', 'Juhu!'],
+        welcome: 'Tschu tschu! Tuut tuut! Hallo kleiner Lokführer! Los geht es!',
+        tunnelSay: 'Hui! Ein Tunnel! Tuut tuut!',
+        great: ['Juhu!', 'Super!', 'Klasse!', 'Bravo!', 'Toll!', 'Hurra!'],
+        tryAgain: (picked) => `Hihi! Das ist ${picked}! Probier nochmal!`,
+        freeClear: 'Schwupps! Alle Wagen weg!',
         wordIntro: (word, first) => `${word}! Erster Buchstabe, ${first}!`,
-        wordNext: (letter) => `Super! Jetzt, ${letter}!`,
-        wordLast: (letter) => `Klasse! Letzter Buchstabe, ${letter}!`,
+        wordNext: (letter) => `Juhu! Jetzt, ${letter}!`,
+        wordLast: (letter) => `Super! Letzter Buchstabe, ${letter}!`,
         wordRepeat: (word, letter) => `${word}! Wo ist das ${letter}?`,
         wordDone: (word, praise) => `${word}! ${praise}`,
-        askColor: (c) => `Finde ${c.deAcc} Wagen!`,
-        askObjColor: (c) => `Welche Farbe ist das? Finde ${c.deAcc} Wagen!`,
-        askPattern: () => `Welche Farbe kommt jetzt? Schau mal!`,
-        askCount: () => `Wie viele sind es? Tipp sie an und zähle mit!`,
-        askSeq: (a, b) => `${NUM_WORDS.de[a]}, ${NUM_WORDS.de[b]}... Welche Zahl kommt dann?`,
-        askColorNum: (c, n) => `Finde ${c.deAcc} Wagen mit der ${NUM_WORDS.de[n]}!`,
+        askColor: (c) => `Los! Finde ${c.deAcc} Wagen!`,
+        askObjColor: (c) => `Welche Farbe? ${c.de}!`,
+        askPattern: () => `Welche Farbe kommt jetzt?`,
+        askCount: () => `Wie viele? Tipp an und zähle!`,
+        askSeq: (a, b) => `${NUM_WORDS.de[a]}, ${NUM_WORDS.de[b]}... Was kommt dann?`,
+        askColorNum: (c, n) => `Finde ${c.deAcc} Wagen ${NUM_WORDS.de[n]}!`,
         iosFsTip: 'Für Vollbild auf dem iPhone: Teilen (⬆️) → Zum Home-Bildschirm',
-        audioTitle: 'Ton & Musik',
+        audioTitle: 'Ton & Titelmelodie',
         musicLbl: 'Titelmelodie',
-        sfxLbl: 'Zug & Effekte',
+        sfxLbl: 'Cartoon-Effekte',
         voiceLbl: 'Erzählstimme',
         speedLbl: 'Sprechtempo',
+        pitchLbl: 'Cartoon-Tonhöhe',
+        songLbl: 'Melodie wählen',
+        song1: '🚂 Lustiger Zug-Express',
+        song2: '🎪 Jahrmarkt & Zirkus',
         autoVoice: 'Beste Stimme (Automatisch)',
         testVoice: '🔊 Stimme testen',
-        testSample: 'Tschu tschu! Hallo, ich bin dein Spielzug! Lass uns spielen!'
+        testSample: 'Tschu tschu! Tuut tuut! Hallo kleiner Lokführer! Los geht es!'
       }
     };
 
     // =========================================================================
-    // 2. SAFE STORAGE & APPLICATION STATE
+    // 3. LIVELY KIDS' CARTOON TV-SHOW AUDIO ENGINE
+    //    (Punchy 5-Instrument Swinging Cartoon Jenerik, Authentic Slide Whistle,
+    //     Comic Boing, Brass Train Bell, Steam Whistle & Bulletproof Mobile Unlock)
     // =========================================================================
-    const SAVE_KEY = 'harf_sayi_ekspresi_save_v3';
-
-    function loadProgress() {
-      try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return {
-            stars: Number(parsed.stars) || 0,
-            unlockedLevel: Math.max(1, Math.min(20, Number(parsed.unlockedLevel) || 1)),
-            unlockedLocos: Array.isArray(parsed.unlockedLocos) && parsed.unlockedLocos.length ? parsed.unlockedLocos : ['red'],
-            selectedLoco: parsed.selectedLoco || 'red'
-          };
-        }
-      } catch (e) {}
-      return { stars: 0, unlockedLevel: 1, unlockedLocos: ['red'], selectedLoco: 'red' };
-    }
-
-    const saved = loadProgress();
-
-    const state = {
-      lang: 'tr',
-      mode: 'lang',          // 'lang' | 'hub' | 'play' | 'free'
-      playType: 'adventure', // 'adventure' | 'colors' | 'numbers' | 'words'
-      level: saved.unlockedLevel,
-      unlockedLevel: saved.unlockedLevel,
-      stepInLevel: 0,
-      stars: saved.stars,
-      unlockedLocos: saved.unlockedLocos,
-      selectedLoco: saved.selectedLoco,
-      worldIdx: 0,           // 0: Sunny Meadow, 1: Flower Valley, 2: Sunset, 3: Starry Night
-      muted: false,
-      musicOn: true,
-      freeSpeed: 1,          // 1 | 2 | 3
-      freeShelfTab: 'letters',
-      freeWagons: [],
-      question: null,
-      lockedInput: false
-    };
-
-    function saveProgress() {
-      try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify({
-          stars: state.stars,
-          unlockedLevel: state.unlockedLevel,
-          unlockedLocos: state.unlockedLocos,
-          selectedLoco: state.selectedLoco
-        }));
-      } catch (e) {}
-    }
-
-    // =========================================================================
-    // 3. KIDS' CARTOON TV-SHOW AUDIO ENGINE
-    //    (16-Bar 5-Instrument Cartoon Theme "Jenerik", Dedicated Ducking Bus
-    //     with Internal Reverb, Authentic Wooden Train Whistle & Toy Instruments)
-    // =========================================================================
-    const AUDIO_PREFS_KEY = 'tren_audio_prefs_v2';
+    const AUDIO_PREFS_KEY = 'tren_audio_prefs_v3';
     const audioPrefs = (() => {
       try {
         const raw = localStorage.getItem(AUDIO_PREFS_KEY);
-        if (raw) return Object.assign({ musicVol: 0.68, sfxVol: 0.95, voiceRate: 0.96, voiceTr: '', voiceDe: '' }, JSON.parse(raw));
+        if (raw) {
+          return Object.assign(
+            { musicVol: 0.82, sfxVol: 1.0, voiceRate: 1.0, voicePitch: 1.24, songIdx: 0, voiceTr: '', voiceDe: '' },
+            JSON.parse(raw)
+          );
+        }
       } catch (e) {}
-      return { musicVol: 0.68, sfxVol: 0.95, voiceRate: 0.96, voiceTr: '', voiceDe: '' };
+      return { musicVol: 0.82, sfxVol: 1.0, voiceRate: 1.0, voicePitch: 1.24, songIdx: 0, voiceTr: '', voiceDe: '' };
     })();
 
     function saveAudioPrefs() {
@@ -1448,12 +1400,10 @@
         this.master = null;
         this.masterHP = null;
         this.presenceEQ = null;
+        this.airEQ = null;
         this.compressor = null;
-        this.warmFilter = null;
         this.sfxGain = null;
         this.sfxReverbSend = null;
-        // Music sub-mix: musicDry + musicReverb both feed into musicGain
-        // so voice ducking smoothly lowers BOTH dry music and its reverb tail!
         this.musicDry = null;
         this.musicReverbSend = null;
         this.musicGain = null;
@@ -1461,71 +1411,115 @@
 
         this.musicTimer = null;
         this.nextNoteTime = 0;
-        this.currentStep = 0; // 128 eighth-note steps (16-bar cartoon jenerik: A + B sections!)
-        this.tempo = 118;     // Joyful cartoon show opening tempo
+        this.currentStep = 0;
         this.ducked = false;
         this.unduckTimer = null;
         this.chugStep = 0;
 
         this.pentatonic = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
 
-        // 16-Bar Cartoon Show Theme ("Jenerik") Chord Progression
-        this.barChords = [
-          // Section A — Sunny Train Adventure Theme
-          { bass: [130.81, 196.00], triad: [261.63, 329.63, 392.00] }, // 1: C
-          { bass: [130.81, 196.00], triad: [261.63, 329.63, 440.00] }, // 2: C6
-          { bass: [196.00, 146.83], triad: [293.66, 392.00, 493.88] }, // 3: G
-          { bass: [196.00, 146.83], triad: [293.66, 349.23, 493.88] }, // 4: G7
-          { bass: [220.00, 164.81], triad: [261.63, 329.63, 440.00] }, // 5: Am
-          { bass: [174.61, 130.81], triad: [261.63, 349.23, 440.00] }, // 6: F
-          { bass: [196.00, 146.83], triad: [293.66, 349.23, 493.88] }, // 7: G7
-          { bass: [130.81, 196.00], triad: [261.63, 329.63, 392.00] }, // 8: C
-          // Section B — Playful Storybook Bridge
-          { bass: [174.61, 130.81], triad: [261.63, 349.23, 440.00] }, // 9: F
-          { bass: [174.61, 220.00], triad: [261.63, 349.23, 440.00] }, // 10: F
-          { bass: [130.81, 196.00], triad: [261.63, 329.63, 392.00] }, // 11: C
-          { bass: [220.00, 164.81], triad: [261.63, 329.63, 440.00] }, // 12: Am
-          { bass: [146.83, 220.00], triad: [293.66, 349.23, 440.00] }, // 13: Dm
-          { bass: [196.00, 146.83], triad: [293.66, 349.23, 493.88] }, // 14: G7
-          { bass: [130.81, 196.00], triad: [261.63, 329.63, 392.00] }, // 15: C
-          { bass: [196.00, 146.83], triad: [293.66, 349.23, 493.88] }  // 16: G7 turnaround
+        // 2 Full Cartoon TV-Show Jenerik Themes (Switchable in 🎙️ panel!)
+        this.songs = [
+          {
+            // SONG 0: Joyful Cartoon Train Theme ("Neşeli Tren Jeneriği" — C Major, 126 BPM, bouncy swing!)
+            tempo: 126,
+            swing: 0.14,
+            chords: [
+              // A section: upbeat storybook train theme
+              { bass: [130.81, 196.00], triad: [261.63, 329.63, 392.00] }, // 1: C
+              { bass: [130.81, 196.00], triad: [261.63, 329.63, 440.00] }, // 2: C6
+              { bass: [174.61, 130.81], triad: [261.63, 349.23, 440.00] }, // 3: F
+              { bass: [196.00, 146.83], triad: [293.66, 392.00, 493.88] }, // 4: G
+              { bass: [220.00, 164.81], triad: [261.63, 329.63, 440.00] }, // 5: Am
+              { bass: [146.83, 220.00], triad: [293.66, 349.23, 440.00] }, // 6: Dm
+              { bass: [196.00, 146.83], triad: [293.66, 349.23, 493.88] }, // 7: G7
+              { bass: [130.81, 196.00], triad: [261.63, 329.63, 392.00] }, // 8: C
+              // B section: playful adventure bridge
+              { bass: [174.61, 130.81], triad: [261.63, 349.23, 440.00] }, // 9: F
+              { bass: [174.61, 220.00], triad: [261.63, 349.23, 440.00] }, // 10: F
+              { bass: [130.81, 196.00], triad: [261.63, 329.63, 392.00] }, // 11: C
+              { bass: [220.00, 164.81], triad: [261.63, 329.63, 440.00] }, // 12: Am
+              { bass: [146.83, 220.00], triad: [293.66, 349.23, 440.00] }, // 13: Dm
+              { bass: [196.00, 146.83], triad: [293.66, 349.23, 493.88] }, // 14: G7
+              { bass: [130.81, 196.00], triad: [261.63, 329.63, 392.00] }, // 15: C
+              { bass: [196.00, 146.83], triad: [293.66, 349.23, 493.88] }  // 16: G7
+            ],
+            melody: [
+              // Bar 1 (C): bouncy rising hook!
+              523.25, 659.25, 783.99, 0, 880.00, 783.99, 659.25, 523.25,
+              // Bar 2 (C6)
+              659.25, 0, 783.99, 880.00, 1046.50, 0, 880.00, 0,
+              // Bar 3 (F)
+              1046.50, 0, 880.00, 698.46, 880.00, 698.46, 659.25, 0,
+              // Bar 4 (G)
+              783.99, 0, 659.25, 587.33, 783.99, 0, 0, 0,
+              // Bar 5 (Am)
+              880.00, 0, 783.99, 659.25, 523.25, 659.25, 880.00, 0,
+              // Bar 6 (Dm)
+              698.46, 0, 880.00, 783.99, 698.46, 659.25, 587.33, 0,
+              // Bar 7 (G7)
+              587.33, 659.25, 783.99, 880.00, 987.77, 880.00, 783.99, 659.25,
+              // Bar 8 (C)
+              523.25, 0, 783.99, 0, 1046.50, 0, 0, 0,
+              // Bar 9 (F)
+              1046.50, 0, 880.00, 1046.50, 1174.66, 1046.50, 880.00, 698.46,
+              // Bar 10 (F)
+              880.00, 0, 698.46, 0, 880.00, 0, 0, 0,
+              // Bar 11 (C)
+              783.99, 0, 659.25, 783.99, 1046.50, 783.99, 659.25, 523.25,
+              // Bar 12 (Am)
+              659.25, 0, 523.25, 0, 880.00, 0, 0, 0,
+              // Bar 13 (Dm)
+              587.33, 698.46, 880.00, 0, 880.00, 698.46, 587.33, 0,
+              // Bar 14 (G7)
+              783.99, 880.00, 987.77, 0, 880.00, 783.99, 659.25, 587.33,
+              // Bar 15 (C)
+              523.25, 659.25, 783.99, 1046.50, 783.99, 0, 659.25, 0,
+              // Bar 16 (G7 turnaround)
+              587.33, 659.25, 783.99, 0, 987.77, 0, 783.99, 0
+            ]
+          },
+          {
+            // SONG 1: Silly Circus / Fairground Cartoon Theme ("Lunapark & Sirk" — G Major, 132 BPM)
+            tempo: 132,
+            swing: 0.10,
+            chords: [
+              { bass: [196.00, 146.83], triad: [293.66, 392.00, 493.88] }, // G
+              { bass: [196.00, 146.83], triad: [293.66, 392.00, 493.88] }, // G
+              { bass: [130.81, 196.00], triad: [261.63, 329.63, 392.00] }, // C
+              { bass: [146.83, 220.00], triad: [293.66, 369.99, 440.00] }, // D
+              { bass: [196.00, 146.83], triad: [293.66, 392.00, 493.88] }, // G
+              { bass: [164.81, 196.00], triad: [329.63, 392.00, 493.88] }, // Em
+              { bass: [146.83, 220.00], triad: [293.66, 369.99, 440.00] }, // D7
+              { bass: [196.00, 146.83], triad: [293.66, 392.00, 493.88] }  // G
+            ],
+            melody: [
+              783.99, 0, 987.77, 880.00, 783.99, 659.25, 587.33, 0,
+              783.99, 880.00, 987.77, 1174.66, 987.77, 0, 783.99, 0,
+              1046.50, 0, 880.00, 783.99, 659.25, 783.99, 1046.50, 0,
+              1174.66, 0, 987.77, 880.00, 739.99, 880.00, 1174.66, 0,
+              783.99, 987.77, 1174.66, 0, 987.77, 783.99, 587.33, 0,
+              659.25, 783.99, 987.77, 0, 880.00, 783.99, 659.25, 0,
+              587.33, 739.99, 880.00, 1174.66, 1046.50, 987.77, 880.00, 739.99,
+              783.99, 0, 987.77, 0, 1567.98, 0, 0, 0
+            ]
+          }
         ];
+      }
 
-        // Catchy 16-bar cartoon flute + marimba melody (128 eighth-note steps, 0 = rest)
-        this.themeMelody = [
-          // Bar 1 (C)
-          523.25, 0, 659.25, 783.99, 880.00, 783.99, 659.25, 523.25,
-          // Bar 2 (C6)
-          659.25, 0, 783.99, 0, 1046.50, 0, 880.00, 0,
-          // Bar 3 (G)
-          783.99, 0, 659.25, 587.33, 659.25, 587.33, 493.88, 0,
-          // Bar 4 (G7)
-          587.33, 659.25, 783.99, 659.25, 587.33, 0, 493.88, 0,
-          // Bar 5 (Am)
-          880.00, 0, 783.99, 659.25, 523.25, 659.25, 880.00, 0,
-          // Bar 6 (F)
-          698.46, 0, 880.00, 1046.50, 880.00, 698.46, 659.25, 0,
-          // Bar 7 (G7)
-          587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 659.25,
-          // Bar 8 (C)
-          523.25, 0, 783.99, 0, 1046.50, 0, 0, 0,
-          // Bar 9 (F)
-          1046.50, 0, 880.00, 698.46, 880.00, 0, 698.46, 0,
-          // Bar 10 (F)
-          698.46, 783.99, 880.00, 1046.50, 880.00, 0, 0, 0,
-          // Bar 11 (C)
-          783.99, 0, 659.25, 523.25, 659.25, 0, 783.99, 0,
-          // Bar 12 (Am)
-          880.00, 783.99, 659.25, 523.25, 659.25, 0, 0, 0,
-          // Bar 13 (Dm)
-          587.33, 0, 698.46, 0, 880.00, 698.46, 587.33, 0,
-          // Bar 14 (G7)
-          783.99, 0, 880.00, 783.99, 659.25, 587.33, 493.88, 0,
-          // Bar 15 (C)
-          523.25, 659.25, 783.99, 1046.50, 783.99, 0, 659.25, 0,
-          // Bar 16 (G7)
-          587.33, 0, 659.25, 0, 783.99, 0, 493.88, 0
-        ];
+      unlockAudioContext() {
+        try {
+          if (!this.ctx) return;
+          if (this.ctx.state !== 'running') {
+            this.ctx.resume().catch(() => {});
+          }
+          // Play a 1-sample silent buffer inside user gesture (bulletproof iOS Safari unlock!)
+          const buf = this.ctx.createBuffer(1, 1, 22050);
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(this.ctx.destination);
+          src.start(0);
+        } catch (e) {}
       }
 
       init() {
@@ -1535,45 +1529,45 @@
             if (!AC) return;
             this.ctx = new AC();
 
-            // Mobile-speaker friendly mastering chain
+            // Punchy cartoon mastering chain tuned for phone speakers
             this.masterHP = this.ctx.createBiquadFilter();
             this.masterHP.type = 'highpass';
-            this.masterHP.frequency.value = 75;
+            this.masterHP.frequency.value = 65;
 
             this.presenceEQ = this.ctx.createBiquadFilter();
             this.presenceEQ.type = 'peaking';
-            this.presenceEQ.frequency.value = 2600;
-            this.presenceEQ.Q.value = 1.0;
-            this.presenceEQ.gain.value = 2.4;
+            this.presenceEQ.frequency.value = 1850;
+            this.presenceEQ.Q.value = 0.9;
+            this.presenceEQ.gain.value = 3.2;
+
+            this.airEQ = this.ctx.createBiquadFilter();
+            this.airEQ.type = 'highshelf';
+            this.airEQ.frequency.value = 4600;
+            this.airEQ.gain.value = 1.8;
 
             this.compressor = this.ctx.createDynamicsCompressor();
-            this.compressor.threshold.value = -14;
-            this.compressor.knee.value = 16;
-            this.compressor.ratio.value = 3.5;
-            this.compressor.attack.value = 0.006;
-            this.compressor.release.value = 0.14;
-
-            this.warmFilter = this.ctx.createBiquadFilter();
-            this.warmFilter.type = 'lowpass';
-            this.warmFilter.frequency.value = 10800;
-            this.warmFilter.Q.value = 0.5;
+            this.compressor.threshold.value = -12;
+            this.compressor.knee.value = 12;
+            this.compressor.ratio.value = 4.0;
+            this.compressor.attack.value = 0.004;
+            this.compressor.release.value = 0.12;
 
             this.master = this.ctx.createGain();
-            this.master.gain.value = state.muted ? 0 : 0.92;
+            this.master.gain.value = state.muted ? 0 : 0.95;
 
             this.masterHP.connect(this.presenceEQ);
-            this.presenceEQ.connect(this.compressor);
-            this.compressor.connect(this.warmFilter);
-            this.warmFilter.connect(this.master);
+            this.presenceEQ.connect(this.airEQ);
+            this.airEQ.connect(this.compressor);
+            this.compressor.connect(this.master);
             this.master.connect(this.ctx.destination);
 
-            // 1) SFX Sub-bus (with cozy room reverb)
+            // 1) Cartoon SFX Bus
             this.sfxGain = this.ctx.createGain();
             this.sfxGain.gain.value = audioPrefs.sfxVol;
             this.sfxGain.connect(this.masterHP);
-            this.sfxReverbSend = this.createReverbUnit(0.55, 3600, 0.24, this.sfxGain);
+            this.sfxReverbSend = this.createReverbUnit(0.45, 3800, 0.22, this.sfxGain);
 
-            // 2) Music ("Jenerik") Sub-bus (reverb feeds INTO musicGain so ducking is 100% clean)
+            // 2) Cartoon Jenerik Music Bus (reverb inside bus for super clean voice ducking!)
             this.musicGain = this.ctx.createGain();
             this.musicGain.gain.value = audioPrefs.musicVol;
             this.musicGain.connect(this.masterHP);
@@ -1581,15 +1575,15 @@
             this.musicDry = this.ctx.createGain();
             this.musicDry.gain.value = 1.0;
             this.musicDry.connect(this.musicGain);
-            this.musicReverbSend = this.createReverbUnit(0.60, 3000, 0.20, this.musicGain);
+            this.musicReverbSend = this.createReverbUnit(0.42, 3200, 0.16, this.musicGain);
 
             this.createNoiseBuffer();
           }
-          if (this.ctx.state === 'suspended') {
-            this.ctx.resume().catch(() => {});
-          }
+
+          this.unlockAudioContext();
+
           if (state.musicOn && !this.musicTimer) {
-            this.startMusic();
+            this.startMusic(0.15);
           }
         } catch (e) {}
       }
@@ -1602,8 +1596,8 @@
           for (let ch = 0; ch < 2; ch++) {
             const data = ir.getChannelData(ch);
             for (let i = 0; i < length; i++) {
-              const decay = Math.pow(1 - i / length, 2.7);
-              data[i] = (Math.random() * 2 - 1) * decay * 0.42;
+              const decay = Math.pow(1 - i / length, 2.8);
+              data[i] = (Math.random() * 2 - 1) * decay * 0.4;
             }
           }
           const convolver = this.ctx.createConvolver();
@@ -1635,7 +1629,7 @@
           let last = 0;
           for (let i = 0; i < len; i++) {
             const white = Math.random() * 2 - 1;
-            last = (last + 0.08 * white) / 1.08;
+            last = (last + 0.10 * white) / 1.10;
             data[i] = last * 3.0;
           }
           this.noiseBuffer = buf;
@@ -1650,7 +1644,7 @@
             this.sfxGain.gain.setTargetAtTime(audioPrefs.sfxVol, now, 0.03);
           }
           if (this.musicGain) {
-            const target = this.ducked ? audioPrefs.musicVol * 0.16 : audioPrefs.musicVol;
+            const target = this.ducked ? Math.max(0.08, audioPrefs.musicVol * 0.30) : audioPrefs.musicVol;
             this.musicGain.gain.setTargetAtTime(target, now, 0.04);
           }
         } catch (e) {}
@@ -1664,7 +1658,7 @@
 
       resumeFromBackground() {
         try {
-          if (this.ctx && this.ctx.state === 'suspended' && state.mode !== 'lang') {
+          if (this.ctx && this.ctx.state !== 'running' && state.mode !== 'lang') {
             this.ctx.resume().catch(() => {});
             this.nextNoteTime = this.ctx.currentTime + 0.08;
           }
@@ -1675,15 +1669,23 @@
         state.muted = m;
         try {
           if (this.master && this.ctx) {
-            this.master.gain.setTargetAtTime(m ? 0 : 0.92, this.ctx.currentTime, 0.03);
+            this.master.gain.setTargetAtTime(m ? 0 : 0.95, this.ctx.currentTime, 0.03);
           }
         } catch (e) {}
+        this.updateMusicIconAnim();
       }
 
       setMusic(on) {
         state.musicOn = on;
-        if (on) this.startMusic();
+        if (on) this.startMusic(0.08);
         else this.stopMusic();
+        this.updateMusicIconAnim();
+      }
+
+      updateMusicIconAnim() {
+        if (el && el.btnMusic) {
+          el.btnMusic.classList.toggle('music-beat', Boolean(state.musicOn && !state.muted && state.mode !== 'lang'));
+        }
       }
 
       duckMusic(isTalking, safetyMs = 0) {
@@ -1694,337 +1696,334 @@
             const now = this.ctx.currentTime;
             this.musicGain.gain.cancelScheduledValues(now);
             if (isTalking) {
-              const duckTarget = Math.max(0.03, audioPrefs.musicVol * 0.16);
+              // Keep jenerik cozy & clearly audible at 30% underneath voice!
+              const duckTarget = Math.max(0.06, audioPrefs.musicVol * 0.30);
               this.musicGain.gain.setTargetAtTime(duckTarget, now, 0.06);
               if (safetyMs > 0) {
                 this.unduckTimer = setTimeout(() => this.duckMusic(false), safetyMs);
               }
             } else {
-              this.musicGain.gain.setTargetAtTime(audioPrefs.musicVol, now, 0.36);
+              this.musicGain.gain.setTargetAtTime(audioPrefs.musicVol, now, 0.30);
             }
           }
         } catch (e) {}
       }
 
-      // ---- Musical Instruments ----
-      playMarimbaNote(freq, time, dur = 0.28, vol = 0.26, isMusic = false, sendRev = 0.32) {
+      // ---- 5 Cartoon Band Instruments ----
+
+      // 1. Bright Cartoon Xylophone + Celesta Lead
+      playCartoonLead(freq, time, dur = 0.24, vol = 0.34, isMusic = true) {
         if (!this.ctx || !freq) return;
         try {
           const target = isMusic ? this.musicDry : this.sfxGain;
           const revBus = isMusic ? this.musicReverbSend : this.sfxReverbSend;
+
           const out = this.ctx.createGain();
           out.gain.setValueAtTime(0.0001, time);
-          out.gain.linearRampToValueAtTime(vol, time + 0.007);
-          out.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+          out.gain.linearRampToValueAtTime(vol, time + 0.006);
+          out.gain.exponentialRampToValueAtTime(0.001, time + dur + 0.06);
 
+          // Main warm xylophone body
           const osc1 = this.ctx.createOscillator();
-          osc1.type = 'sine';
+          osc1.type = 'triangle';
           osc1.frequency.setValueAtTime(freq, time);
           osc1.connect(out);
 
-          const oscH = this.ctx.createOscillator();
-          const gH = this.ctx.createGain();
-          oscH.type = 'sine';
-          oscH.frequency.setValueAtTime(freq * 2, time);
-          gH.gain.setValueAtTime(vol * 0.14, time);
-          gH.gain.exponentialRampToValueAtTime(0.0005, time + dur * 0.45);
-          oscH.connect(gH);
-          gH.connect(target);
-
+          // Singing bell octave shimmer
           const osc2 = this.ctx.createOscillator();
           const g2 = this.ctx.createGain();
-          osc2.type = 'triangle';
-          osc2.frequency.setValueAtTime(freq * 4, time);
-          g2.gain.setValueAtTime(vol * 0.26, time);
-          g2.gain.exponentialRampToValueAtTime(0.0005, time + 0.036);
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(freq * 2, time);
+          g2.gain.setValueAtTime(vol * 0.34, time);
+          g2.gain.exponentialRampToValueAtTime(0.001, time + Math.min(0.16, dur * 0.65));
           osc2.connect(g2);
           g2.connect(target);
 
+          // Crisp wooden mallet click transient
+          const click = this.ctx.createOscillator();
+          const cg = this.ctx.createGain();
+          click.type = 'sine';
+          click.frequency.setValueAtTime(freq * 3.98, time);
+          cg.gain.setValueAtTime(vol * 0.28, time);
+          cg.gain.exponentialRampToValueAtTime(0.0008, time + 0.025);
+          click.connect(cg);
+          cg.connect(target);
+
           out.connect(target);
-          if (revBus && sendRev > 0) {
-            const revTap = this.ctx.createGain();
-            revTap.gain.value = sendRev;
-            out.connect(revTap);
-            revTap.connect(revBus);
+          if (revBus) {
+            const tap = this.ctx.createGain();
+            tap.gain.value = 0.28;
+            out.connect(tap);
+            tap.connect(revBus);
           }
 
           osc1.start(time);
-          osc1.stop(time + dur + 0.03);
-          oscH.start(time);
-          oscH.stop(time + dur * 0.5 + 0.02);
           osc2.start(time);
-          osc2.stop(time + 0.045);
+          click.start(time);
+          osc1.stop(time + dur + 0.08);
+          osc2.stop(time + dur + 0.04);
+          click.stop(time + 0.032);
         } catch (e) {}
       }
 
-      playToyFlute(freq, time, dur = 0.24, vol = 0.17, isMusic = true) {
+      // 2. Bouncy Cartoon Upright/Tuba Bass (with 2nd harmonic so phones hear the bounce!)
+      playCartoonBass(freq, time, vol = 0.42) {
         if (!this.ctx || !freq) return;
         try {
-          const target = isMusic ? this.musicDry : this.sfxGain;
-          const revBus = isMusic ? this.musicReverbSend : this.sfxReverbSend;
-
           const out = this.ctx.createGain();
           out.gain.setValueAtTime(0.0001, time);
-          out.gain.linearRampToValueAtTime(vol, time + 0.028);
-          out.gain.setValueAtTime(vol * 0.88, time + Math.max(0.04, dur - 0.06));
-          out.gain.exponentialRampToValueAtTime(0.0008, time + dur + 0.03);
+          out.gain.linearRampToValueAtTime(vol, time + 0.01);
+          out.gain.exponentialRampToValueAtTime(0.001, time + 0.26);
 
           const filt = this.ctx.createBiquadFilter();
           filt.type = 'lowpass';
-          filt.frequency.value = 3200;
+          filt.frequency.setValueAtTime(980, time);
+          filt.frequency.exponentialRampToValueAtTime(340, time + 0.22);
 
-          const osc = this.ctx.createOscillator();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq * 0.975, time);
-          osc.frequency.exponentialRampToValueAtTime(freq, time + 0.03);
+          // Fundamental with playful cartoon scoop
+          const o1 = this.ctx.createOscillator();
+          o1.type = 'triangle';
+          o1.frequency.setValueAtTime(freq * 1.05, time);
+          o1.frequency.exponentialRampToValueAtTime(freq, time + 0.03);
 
-          const osc2 = this.ctx.createOscillator();
+          // Punchy 2nd harmonic (crucial for phone speakers!)
+          const o2 = this.ctx.createOscillator();
           const g2 = this.ctx.createGain();
-          osc2.type = 'triangle';
-          osc2.frequency.setValueAtTime(freq * 2, time);
-          g2.gain.value = 0.12;
+          o2.type = 'sine';
+          o2.frequency.setValueAtTime(freq * 2, time);
+          g2.gain.value = 0.48;
 
-          const vib = this.ctx.createOscillator();
-          const vibG = this.ctx.createGain();
-          vib.frequency.value = 5.5;
-          vibG.gain.value = freq * 0.007;
-          vib.connect(vibG);
-          vibG.connect(osc.frequency);
-
-          osc.connect(filt);
-          osc2.connect(g2);
+          o1.connect(filt);
+          o2.connect(g2);
           g2.connect(filt);
           filt.connect(out);
-          out.connect(target);
+          out.connect(this.musicDry);
 
-          if (revBus) {
-            const revTap = this.ctx.createGain();
-            revTap.gain.value = 0.35;
-            out.connect(revTap);
-            revTap.connect(revBus);
-          }
-
-          osc.start(time);
-          osc2.start(time);
-          vib.start(time);
-          osc.stop(time + dur + 0.05);
-          osc2.stop(time + dur + 0.05);
-          vib.stop(time + dur + 0.05);
+          o1.start(time);
+          o2.start(time);
+          o1.stop(time + 0.28);
+          o2.stop(time + 0.28);
         } catch (e) {}
       }
 
-      playTubaBass(freq, time, vol = 0.32) {
-        if (!this.ctx || !freq) return;
-        try {
-          const osc = this.ctx.createOscillator();
-          const sub = this.ctx.createOscillator();
-          const subG = this.ctx.createGain();
-          const filt = this.ctx.createBiquadFilter();
-          const gain = this.ctx.createGain();
-
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq * 1.03, time);
-          osc.frequency.exponentialRampToValueAtTime(freq, time + 0.03);
-
-          sub.type = 'sine';
-          sub.frequency.setValueAtTime(freq, time);
-          subG.gain.value = 0.55;
-
-          filt.type = 'lowpass';
-          filt.frequency.setValueAtTime(640, time);
-          filt.frequency.exponentialRampToValueAtTime(220, time + 0.24);
-
-          gain.gain.setValueAtTime(0.0001, time);
-          gain.gain.linearRampToValueAtTime(vol, time + 0.014);
-          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.28);
-
-          osc.connect(filt);
-          sub.connect(subG);
-          subG.connect(filt);
-          filt.connect(gain);
-          gain.connect(this.musicDry);
-
-          osc.start(time);
-          sub.start(time);
-          osc.stop(time + 0.30);
-          sub.stop(time + 0.30);
-        } catch (e) {}
-      }
-
-      playUkuleleChord(triad, time, vol = 0.115) {
+      // 3. Storybook Cartoon Accordion / Toy Organ "Oom-PAH!" Chords
+      playAccordionChord(triad, time, vol = 0.16) {
         if (!this.ctx || !triad) return;
         triad.forEach((f, idx) => {
-          const tStrum = time + idx * 0.015;
+          const t0 = time + idx * 0.009;
           try {
-            const osc = this.ctx.createOscillator();
             const filt = this.ctx.createBiquadFilter();
-            const gain = this.ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(f, tStrum);
             filt.type = 'lowpass';
-            filt.frequency.setValueAtTime(2300, tStrum);
-            filt.frequency.exponentialRampToValueAtTime(780, tStrum + 0.22);
+            filt.frequency.setValueAtTime(2200, t0);
+            filt.frequency.exponentialRampToValueAtTime(1150, t0 + 0.18);
 
-            gain.gain.setValueAtTime(0.0001, tStrum);
-            gain.gain.linearRampToValueAtTime(vol, tStrum + 0.008);
-            gain.gain.exponentialRampToValueAtTime(0.0008, tStrum + 0.26);
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.20);
 
-            osc.connect(filt);
+            // Slightly detuned dual reeds = authentic cheerful European cartoon accordion!
+            const oA = this.ctx.createOscillator();
+            const oB = this.ctx.createOscillator();
+            oA.type = 'sawtooth';
+            oB.type = 'triangle';
+            oA.frequency.setValueAtTime(f * 0.9975, t0);
+            oB.frequency.setValueAtTime(f * 1.0025, t0);
+
+            const gA = this.ctx.createGain();
+            gA.gain.value = 0.38;
+            const gB = this.ctx.createGain();
+            gB.gain.value = 0.65;
+
+            oA.connect(gA);
+            oB.connect(gB);
+            gA.connect(filt);
+            gB.connect(filt);
             filt.connect(gain);
             gain.connect(this.musicDry);
-            osc.start(tStrum);
-            osc.stop(tStrum + 0.28);
+
+            oA.start(t0);
+            oB.start(t0);
+            oA.stop(t0 + 0.22);
+            oB.stop(t0 + 0.22);
           } catch (e) {}
         });
       }
 
-      playToyHorn(freq, time, dur = 0.25, vol = 0.18) {
+      // 4. Playful Cartoon Brass / Toy Horn Pop
+      playCartoonBrass(freq, time, dur = 0.22, vol = 0.24, isMusic = false) {
         if (!this.ctx || !freq) return;
         try {
+          const target = isMusic ? this.musicDry : this.sfxGain;
           const osc = this.ctx.createOscillator();
           const filt = this.ctx.createBiquadFilter();
           const gain = this.ctx.createGain();
 
           osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(freq * 0.97, time);
-          osc.frequency.exponentialRampToValueAtTime(freq, time + 0.03);
+          osc.frequency.setValueAtTime(freq * 0.95, time);
+          osc.frequency.exponentialRampToValueAtTime(freq, time + 0.028);
 
           filt.type = 'lowpass';
-          filt.frequency.setValueAtTime(700, time);
-          filt.frequency.exponentialRampToValueAtTime(2400, time + 0.05);
+          filt.frequency.setValueAtTime(600, time);
+          filt.frequency.exponentialRampToValueAtTime(2600, time + 0.045);
           filt.frequency.exponentialRampToValueAtTime(1400, time + dur);
-          filt.Q.value = 1.6;
+          filt.Q.value = 2.0;
 
           gain.gain.setValueAtTime(0.0001, time);
-          gain.gain.linearRampToValueAtTime(vol, time + 0.025);
-          gain.gain.setValueAtTime(vol * 0.85, time + Math.max(0.04, dur - 0.05));
-          gain.gain.exponentialRampToValueAtTime(0.0008, time + dur + 0.04);
+          gain.gain.linearRampToValueAtTime(vol, time + 0.018);
+          gain.gain.setValueAtTime(vol * 0.85, time + Math.max(0.03, dur - 0.05));
+          gain.gain.exponentialRampToValueAtTime(0.001, time + dur + 0.04);
 
           osc.connect(filt);
           filt.connect(gain);
-          gain.connect(this.sfxGain);
-          if (this.sfxReverbSend) {
-            const tap = this.ctx.createGain();
-            tap.gain.value = 0.35;
-            gain.connect(tap);
-            tap.connect(this.sfxReverbSend);
-          }
-
+          gain.connect(target);
           osc.start(time);
           osc.stop(time + dur + 0.06);
         } catch (e) {}
       }
 
-      playSoftShaker(time, accent = false) {
-        if (!this.ctx || !this.noiseBuffer) return;
-        try {
-          const src = this.ctx.createBufferSource();
-          src.buffer = this.noiseBuffer;
-          const filt = this.ctx.createBiquadFilter();
-          filt.type = 'highpass';
-          filt.frequency.value = accent ? 4400 : 5800;
-          const gain = this.ctx.createGain();
-          gain.gain.setValueAtTime(0.0001, time);
-          gain.gain.linearRampToValueAtTime(accent ? 0.07 : 0.034, time + 0.006);
-          gain.gain.exponentialRampToValueAtTime(0.0005, time + 0.048);
-
-          src.connect(filt);
-          filt.connect(gain);
-          gain.connect(this.musicDry);
-          src.start(time, Math.random() * 0.5, 0.06);
-        } catch (e) {}
-      }
-
-      playWoodblock(time, high = true) {
+      // 5. Happy Train Groove Percussion (Kick + Brushed Snare + Woodblock + Brass Bell)
+      playTrainGroove(beatInBar, barIdx, time) {
         if (!this.ctx) return;
         try {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          const base = high ? 880 : 660;
-          osc.frequency.setValueAtTime(base * 1.18, time);
-          osc.frequency.exponentialRampToValueAtTime(base, time + 0.022);
-          gain.gain.setValueAtTime(0.0001, time);
-          gain.gain.linearRampToValueAtTime(0.085, time + 0.003);
-          gain.gain.exponentialRampToValueAtTime(0.0005, time + 0.058);
-
-          osc.connect(gain);
-          gain.connect(this.musicDry);
-          osc.start(time);
-          osc.stop(time + 0.065);
-        } catch (e) {}
-      }
-
-      playTriangleBell(time) {
-        if (!this.ctx) return;
-        try {
-          [2637.02, 3520.00].forEach((f, idx) => {
+          // Soft bouncy cartoon kick on beats 1 & 3 (steps 0 & 4)
+          if (beatInBar === 0 || beatInBar === 4) {
             const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
+            const g = this.ctx.createGain();
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(f, time);
-            gain.gain.setValueAtTime(0.0001, time);
-            gain.gain.linearRampToValueAtTime(idx === 0 ? 0.045 : 0.025, time + 0.005);
-            gain.gain.exponentialRampToValueAtTime(0.0005, time + 0.35);
-            osc.connect(gain);
-            gain.connect(this.musicDry);
+            osc.frequency.setValueAtTime(135, time);
+            osc.frequency.exponentialRampToValueAtTime(52, time + 0.09);
+            g.gain.setValueAtTime(0.28, time);
+            g.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
+            osc.connect(g);
+            g.connect(this.musicDry);
             osc.start(time);
-            osc.stop(time + 0.38);
-          });
+            osc.stop(time + 0.12);
+          }
+
+          // Brushed snare / train chug brush on every step (accent on 2 & 4)
+          if (this.noiseBuffer) {
+            const isBackbeat = beatInBar === 2 || beatInBar === 6;
+            const src = this.ctx.createBufferSource();
+            src.buffer = this.noiseBuffer;
+            const filt = this.ctx.createBiquadFilter();
+            filt.type = 'bandpass';
+            filt.frequency.value = isBackbeat ? 2800 : 4800;
+            filt.Q.value = 1.2;
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.0001, time);
+            g.gain.linearRampToValueAtTime(isBackbeat ? 0.13 : 0.055, time + 0.006);
+            g.gain.exponentialRampToValueAtTime(0.0008, time + (isBackbeat ? 0.085 : 0.042));
+            src.connect(filt);
+            filt.connect(g);
+            g.connect(this.musicDry);
+            src.start(time, Math.random() * 0.4, 0.1);
+          }
+
+          // Cheerful cartoon woodblock tick-tock on off-beats
+          if (beatInBar === 2 || beatInBar === 6) {
+            const wb = this.ctx.createOscillator();
+            const wg = this.ctx.createGain();
+            wb.type = 'sine';
+            const f = beatInBar === 6 ? 940 : 720;
+            wb.frequency.setValueAtTime(f * 1.2, time);
+            wb.frequency.exponentialRampToValueAtTime(f, time + 0.018);
+            wg.gain.setValueAtTime(0.11, time);
+            wg.gain.exponentialRampToValueAtTime(0.0008, time + 0.055);
+            wb.connect(wg);
+            wg.connect(this.musicDry);
+            wb.start(time);
+            wb.stop(time + 0.065);
+          }
+
+          // Sparkling brass bell ding at start of sections!
+          if (beatInBar === 0 && (barIdx === 0 || barIdx === 8)) {
+            this.playTrainBell(time, 0.12, true);
+          }
         } catch (e) {}
+      }
+
+      playTrainBell(time = null, vol = 0.24, isMusic = false) {
+        if (!this.ctx || state.muted) return;
+        const t0 = time || this.ctx.currentTime;
+        const target = isMusic ? this.musicDry : this.sfxGain;
+        const revBus = isMusic ? this.musicReverbSend : this.sfxReverbSend;
+        [1318.51, 2637.02, 3951.07].forEach((f, idx) => {
+          try {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, t0);
+            const v = vol * (idx === 0 ? 1.0 : idx === 1 ? 0.45 : 0.20);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(v, t0 + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0008, t0 + (idx === 0 ? 0.55 : 0.30));
+            osc.connect(g);
+            g.connect(target);
+            if (revBus && idx === 0) g.connect(revBus);
+            osc.start(t0);
+            osc.stop(t0 + 0.60);
+          } catch (e) {}
+        });
       }
 
       scheduleMusicStep(step, time) {
-        const barIdx = Math.floor(step / 8) % this.barChords.length;
+        const song = this.songs[audioPrefs.songIdx % this.songs.length] || this.songs[0];
+        const barIdx = Math.floor(step / 8) % song.chords.length;
         const beatInBar = step % 8;
-        const chord = this.barChords[barIdx];
-        const isSectionB = barIdx >= 8;
+        const chord = song.chords[barIdx];
 
-        if (beatInBar === 0) this.playTubaBass(chord.bass[0], time, 0.34);
-        else if (beatInBar === 4) this.playTubaBass(chord.bass[1], time, 0.28);
+        // Bouncy "Oom-Pah" Cartoon Accompaniment
+        if (beatInBar === 0) this.playCartoonBass(chord.bass[0], time, 0.42);
+        else if (beatInBar === 4) this.playCartoonBass(chord.bass[1], time, 0.36);
 
         if (beatInBar === 2 || beatInBar === 6) {
-          this.playUkuleleChord(chord.triad, time, 0.115);
+          this.playAccordionChord(chord.triad, time, 0.16);
         }
 
-        this.playSoftShaker(time, beatInBar % 2 === 0);
-        if (beatInBar === 2 || beatInBar === 6) {
-          this.playWoodblock(time, beatInBar === 6);
-        }
-        if (beatInBar === 0 && (barIdx === 0 || barIdx === 8)) {
-          this.playTriangleBell(time);
+        // Playful brass punch at end of 4-bar phrases
+        if (beatInBar === 4 && (barIdx % 4 === 3)) {
+          this.playCartoonBrass(chord.triad[0], time, 0.18, 0.15, true);
+          this.playCartoonBrass(chord.triad[2], time, 0.18, 0.14, true);
         }
 
-        const melFreq = this.themeMelody[step % this.themeMelody.length];
+        this.playTrainGroove(beatInBar, barIdx, time);
+
+        // Bright Xylophone + Celesta Melody
+        const melFreq = song.melody[step % song.melody.length];
         if (melFreq) {
-          this.playMarimbaNote(melFreq, time, 0.28, isSectionB ? 0.16 : 0.20, true, 0.24);
-          const nextStepEmpty = !this.themeMelody[(step + 1) % this.themeMelody.length];
-          const fluteDur = nextStepEmpty ? 0.36 : 0.20;
-          this.playToyFlute(melFreq, time, fluteDur, isSectionB ? 0.18 : 0.145, true);
-          if (beatInBar === 0 || beatInBar === 4) {
-            this.playMarimbaNote(melFreq * 2, time, 0.16, 0.045, true, 0.30);
-          }
+          const nextRest = !song.melody[(step + 1) % song.melody.length];
+          this.playCartoonLead(melFreq, time, nextRest ? 0.36 : 0.21, 0.34, true);
         }
       }
 
-      startMusic() {
+      startMusic(delaySec = 0.1) {
         if (this.musicTimer || !state.musicOn) return;
         if (this.ctx) {
-          this.nextNoteTime = this.ctx.currentTime + 0.10;
+          this.nextNoteTime = this.ctx.currentTime + delaySec;
         }
-        const stepDur = 60 / this.tempo / 2;
         this.musicTimer = setInterval(() => {
           if (!this.ctx || state.muted || !state.musicOn || state.mode === 'lang') return;
-          if (this.ctx.state !== 'running') return;
+          if (this.ctx.state !== 'running') {
+            this.ctx.resume().catch(() => {});
+            return;
+          }
+          const song = this.songs[audioPrefs.songIdx % this.songs.length] || this.songs[0];
+          const baseStepDur = 60 / song.tempo / 2; // 8th note
+
           if (this.nextNoteTime < this.ctx.currentTime - 0.5) {
-            this.nextNoteTime = this.ctx.currentTime + 0.06;
+            this.nextNoteTime = this.ctx.currentTime + 0.05;
           }
-          while (this.nextNoteTime < this.ctx.currentTime + 0.24) {
-            this.scheduleMusicStep(this.currentStep, this.nextNoteTime);
-            this.nextNoteTime += stepDur;
-            this.currentStep = (this.currentStep + 1) % 128;
+          while (this.nextNoteTime < this.ctx.currentTime + 0.25) {
+            // Apply joyful cartoon swing on odd 8th-notes!
+            const isOdd = this.currentStep % 2 === 1;
+            const swingOffset = isOdd ? baseStepDur * song.swing : 0;
+            this.scheduleMusicStep(this.currentStep, this.nextNoteTime + swingOffset);
+            this.nextNoteTime += baseStepDur;
+            this.currentStep = (this.currentStep + 1) % song.melody.length;
           }
-        }, 65);
+        }, 55);
+        this.updateMusicIconAnim();
       }
 
       stopMusic() {
@@ -2032,24 +2031,90 @@
           clearInterval(this.musicTimer);
           this.musicTimer = null;
         }
+        this.updateMusicIconAnim();
       }
 
+      // ---- Iconic Cartoon TV-Show SFX ----
+
+      // Big Cheerful Cartoon TV-Show Opening Fanfare + Bell + Steam Whistle!
       playIntroJingle() {
         if (!this.ctx || state.muted) return;
         const now = this.ctx.currentTime;
         const notes = [
-          [523.25, 0.00, 0.14],
-          [659.25, 0.11, 0.14],
-          [783.99, 0.22, 0.14],
-          [1046.50, 0.34, 0.38]
+          [523.25, 0.00, 0.12],
+          [659.25, 0.10, 0.12],
+          [783.99, 0.20, 0.12],
+          [1046.50, 0.32, 0.36]
         ];
         notes.forEach(([f, d, len]) => {
-          this.playMarimbaNote(f, now + d, len + 0.12, 0.26, false, 0.45);
-          this.playToyHorn(f * 0.5, now + d, len, 0.14);
+          this.playCartoonLead(f, now + d, len + 0.12, 0.36, false);
+          this.playCartoonBrass(f * 0.5, now + d, len, 0.22, false);
         });
-        setTimeout(() => this.playWhistle(true), 460);
+        this.playTrainBell(now + 0.32, 0.26, false);
+        this.playTrainBell(now + 0.48, 0.22, false);
+        setTimeout(() => this.playWhistle(true), 520);
       }
 
+      // Classic Cartoon Slide Whistle UP (used when wagons fly to the train!)
+      playSlideUp() {
+        if (!this.ctx || state.muted) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          const g2 = this.ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(1480, now + 0.26);
+
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(840, now);
+          osc2.frequency.exponentialRampToValueAtTime(2960, now + 0.26);
+          g2.gain.value = 0.14;
+
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.32, now + 0.025);
+          g.gain.setValueAtTime(0.28, now + 0.20);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+
+          osc.connect(g);
+          osc2.connect(g2);
+          g2.connect(g);
+          g.connect(this.sfxGain);
+          if (this.sfxReverbSend) g.connect(this.sfxReverbSend);
+
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + 0.32);
+          osc2.stop(now + 0.32);
+        } catch (e) {}
+      }
+
+      // Classic Cartoon Slide Whistle DOWN (fun clear / swoosh!)
+      playSlideDown() {
+        if (!this.ctx || state.muted) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1250, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.30);
+
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.30, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.33);
+
+          osc.connect(g);
+          g.connect(this.sfxGain);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } catch (e) {}
+      }
+
+      // Rich Warm Cartoon Steam Train Whistle ("Düüt-Düüüüt!")
       playWhistle(double = false) {
         if (!this.ctx || state.muted) return;
         const blow = (offset, length, pitchMul = 1.0) => {
@@ -2057,46 +2122,46 @@
           const freqs = [698.46, 880.00, 1046.50, 1174.66].map(f => f * pitchMul);
           const masterW = this.ctx.createGain();
           masterW.gain.setValueAtTime(0.0001, t0);
-          masterW.gain.linearRampToValueAtTime(0.30, t0 + 0.04);
-          masterW.gain.setValueAtTime(0.27, t0 + length - 0.06);
-          masterW.gain.exponentialRampToValueAtTime(0.0008, t0 + length + 0.07);
+          masterW.gain.linearRampToValueAtTime(0.38, t0 + 0.035);
+          masterW.gain.setValueAtTime(0.34, t0 + length - 0.055);
+          masterW.gain.exponentialRampToValueAtTime(0.001, t0 + length + 0.08);
 
           const filt = this.ctx.createBiquadFilter();
           filt.type = 'lowpass';
-          filt.frequency.setValueAtTime(2500, t0);
-          filt.Q.value = 1.1;
+          filt.frequency.setValueAtTime(2900, t0);
+          filt.Q.value = 1.2;
 
           masterW.connect(filt);
           filt.connect(this.sfxGain);
           if (this.sfxReverbSend) {
             const revTap = this.ctx.createGain();
-            revTap.gain.value = 0.48;
+            revTap.gain.value = 0.45;
             filt.connect(revTap);
             revTap.connect(this.sfxReverbSend);
           }
 
           const vib = this.ctx.createOscillator();
           const vibGain = this.ctx.createGain();
-          vib.frequency.value = 5.6;
-          vibGain.gain.value = 4.8;
+          vib.frequency.value = 6.2;
+          vibGain.gain.value = 6.0;
           vib.connect(vibGain);
           vib.start(t0);
-          vib.stop(t0 + length + 0.09);
+          vib.stop(t0 + length + 0.1);
 
           freqs.forEach((f, idx) => {
             const osc = this.ctx.createOscillator();
             const g = this.ctx.createGain();
             osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
-            osc.frequency.setValueAtTime(f * 0.93, t0);
-            osc.frequency.exponentialRampToValueAtTime(f, t0 + 0.055);
-            osc.frequency.setValueAtTime(f, t0 + length - 0.05);
-            osc.frequency.exponentialRampToValueAtTime(f * 0.95, t0 + length + 0.05);
+            osc.frequency.setValueAtTime(f * 0.91, t0);
+            osc.frequency.exponentialRampToValueAtTime(f, t0 + 0.05);
+            osc.frequency.setValueAtTime(f, t0 + length - 0.045);
+            osc.frequency.exponentialRampToValueAtTime(f * 0.94, t0 + length + 0.06);
             vibGain.connect(osc.frequency);
-            g.gain.value = idx === 0 ? 0.36 : (idx === 1 ? 0.28 : 0.18);
+            g.gain.value = idx === 0 ? 0.38 : (idx === 1 ? 0.28 : 0.18);
             osc.connect(g);
             g.connect(masterW);
             osc.start(t0);
-            osc.stop(t0 + length + 0.09);
+            osc.stop(t0 + length + 0.1);
           });
 
           if (this.noiseBuffer) {
@@ -2104,12 +2169,12 @@
             air.buffer = this.noiseBuffer;
             const airFilt = this.ctx.createBiquadFilter();
             airFilt.type = 'bandpass';
-            airFilt.frequency.value = 1900;
-            airFilt.Q.value = 2.0;
+            airFilt.frequency.value = 2100;
+            airFilt.Q.value = 1.8;
             const airGain = this.ctx.createGain();
             airGain.gain.setValueAtTime(0.0001, t0);
-            airGain.gain.linearRampToValueAtTime(0.11, t0 + 0.018);
-            airGain.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.12);
+            airGain.gain.linearRampToValueAtTime(0.14, t0 + 0.018);
+            airGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.12);
             air.connect(airFilt);
             airFilt.connect(airGain);
             airGain.connect(this.sfxGain);
@@ -2117,8 +2182,8 @@
           }
         };
         try {
-          blow(0, 0.24, 1.0);
-          if (double) blow(0.30, 0.38, 1.04);
+          blow(0, 0.22, 1.0);
+          if (double) blow(0.28, 0.38, 1.05);
         } catch (e) {}
       }
 
@@ -2133,126 +2198,126 @@
           src.buffer = this.noiseBuffer;
           const filt = this.ctx.createBiquadFilter();
           filt.type = 'bandpass';
-          filt.frequency.value = isStrong ? 580 : 440;
-          filt.Q.value = 1.1;
+          filt.frequency.value = isStrong ? 640 : 480;
+          filt.Q.value = 1.2;
           const gain = this.ctx.createGain();
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(isStrong ? 0.12 : 0.07, now + 0.014);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.095);
+          gain.gain.linearRampToValueAtTime(isStrong ? 0.13 : 0.07, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
 
           src.connect(filt);
           filt.connect(gain);
           gain.connect(this.sfxGain);
-          src.start(now, Math.random() * 0.5, 0.11);
-
-          if (step === 0 || step === 2) {
-            const click = this.ctx.createOscillator();
-            const cg = this.ctx.createGain();
-            click.type = 'triangle';
-            click.frequency.setValueAtTime(step === 0 ? 205 : 165, now);
-            click.frequency.exponentialRampToValueAtTime(88, now + 0.036);
-            cg.gain.setValueAtTime(0.065, now);
-            cg.gain.exponentialRampToValueAtTime(0.0008, now + 0.042);
-            click.connect(cg);
-            cg.connect(this.sfxGain);
-            click.start(now);
-            click.stop(now + 0.048);
-          }
+          src.start(now, Math.random() * 0.5, 0.10);
         } catch (e) {}
       }
 
+      // Cute Cartoon Xylophone Pop
       playPop(step = 0) {
         if (!this.ctx || state.muted) return;
         const freq = this.pentatonic[Math.abs(step) % this.pentatonic.length];
-        this.playMarimbaNote(freq, this.ctx.currentTime, 0.30, 0.34, false, 0.38);
+        this.playCartoonLead(freq, this.ctx.currentTime, 0.24, 0.40, false);
       }
 
+      // Funny Cartoon Mouth-Pop / Bloop!
       playBubble(pitchOffset = 0) {
         if (!this.ctx || state.muted) return;
         try {
           const now = this.ctx.currentTime;
-          const base = 370 + pitchOffset * 65;
+          const base = 320 + pitchOffset * 70;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(base, now);
-          osc.frequency.exponentialRampToValueAtTime(base * 2.25, now + 0.13);
+          osc.frequency.exponentialRampToValueAtTime(base * 2.8, now + 0.11);
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(0.28, now + 0.014);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.16);
+          gain.gain.linearRampToValueAtTime(0.36, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
           osc.connect(gain);
           gain.connect(this.sfxGain);
-          if (this.sfxReverbSend) gain.connect(this.sfxReverbSend);
           osc.start(now);
-          osc.stop(now + 0.18);
+          osc.stop(now + 0.16);
         } catch (e) {}
       }
 
+      // Satisfying Toy Wagon Clack + Cheerful Ding!
       playAttach() {
         if (!this.ctx || state.muted) return;
         const now = this.ctx.currentTime;
-        this.playMarimbaNote(392.00, now, 0.12, 0.28, false, 0.22);
-        this.playMarimbaNote(587.33, now + 0.045, 0.18, 0.28, false, 0.38);
-        this.playMarimbaNote(783.99, now + 0.095, 0.28, 0.30, false, 0.48);
+        this.playCartoonLead(523.25, now, 0.14, 0.34, false);
+        this.playCartoonLead(659.25, now + 0.05, 0.18, 0.36, false);
+        this.playCartoonLead(1046.50, now + 0.10, 0.28, 0.38, false);
       }
 
+      // Hilarious Classic Cartoon Spring "Boioioioing!"
       playBoing() {
         if (!this.ctx || state.muted) return;
         try {
           const now = this.ctx.currentTime;
           const osc = this.ctx.createOscillator();
+          const filt = this.ctx.createBiquadFilter();
           const lfo = this.ctx.createOscillator();
           const lfoGain = this.ctx.createGain();
           const gain = this.ctx.createGain();
 
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(190, now);
-          osc.frequency.exponentialRampToValueAtTime(340, now + 0.10);
-          osc.frequency.exponentialRampToValueAtTime(225, now + 0.34);
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(380, now + 0.09);
+          osc.frequency.exponentialRampToValueAtTime(210, now + 0.42);
 
-          lfo.frequency.value = 17;
-          lfoGain.gain.setValueAtTime(30, now);
-          lfoGain.gain.exponentialRampToValueAtTime(2, now + 0.34);
+          filt.type = 'bandpass';
+          filt.frequency.setValueAtTime(750, now);
+          filt.frequency.exponentialRampToValueAtTime(1500, now + 0.10);
+          filt.frequency.exponentialRampToValueAtTime(600, now + 0.42);
+          filt.Q.value = 3.2;
+
+          lfo.frequency.value = 18;
+          lfoGain.gain.setValueAtTime(48, now);
+          lfoGain.gain.exponentialRampToValueAtTime(4, now + 0.42);
           lfo.connect(lfoGain);
           lfoGain.connect(osc.frequency);
 
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(0.28, now + 0.016);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.36);
+          gain.gain.linearRampToValueAtTime(0.42, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
 
-          osc.connect(gain);
+          osc.connect(filt);
+          filt.connect(gain);
           gain.connect(this.sfxGain);
           osc.start(now);
           lfo.start(now);
-          osc.stop(now + 0.38);
-          lfo.stop(now + 0.38);
+          osc.stop(now + 0.46);
+          lfo.stop(now + 0.46);
         } catch (e) {}
       }
 
+      // Sparkling Cartoon Xylophone Glissando + Cheerful Brass Ta-Da!
       playSuccess() {
         if (!this.ctx || state.muted) return;
         const now = this.ctx.currentTime;
-        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
-        notes.forEach((f, i) => {
-          this.playMarimbaNote(f, now + i * 0.058, 0.44, 0.24, false, 0.55);
+        const gliss = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1318.51, 1567.98];
+        gliss.forEach((f, i) => {
+          this.playCartoonLead(f, now + i * 0.042, 0.36, 0.28, false);
         });
-        this.playToyHorn(523.25, now + 0.16, 0.30, 0.13);
+        this.playCartoonBrass(523.25, now + 0.18, 0.28, 0.20, false);
+        this.playCartoonBrass(659.25, now + 0.18, 0.28, 0.18, false);
+        this.playTrainBell(now + 0.30, 0.22, false);
       }
 
+      // Big Level Victory Cartoon Celebration!
       playFanfare() {
         if (!this.ctx || state.muted) return;
         const now = this.ctx.currentTime;
         const seq = [
-          [523.25, 0.00, 0.18], [659.25, 0.12, 0.18], [783.99, 0.24, 0.18],
-          [1046.50, 0.38, 0.42], [880.00, 0.60, 0.18], [1046.50, 0.76, 0.65]
+          [523.25, 0.00, 0.14], [659.25, 0.11, 0.14], [783.99, 0.22, 0.14],
+          [1046.50, 0.34, 0.36], [880.00, 0.56, 0.15], [1046.50, 0.72, 0.60]
         ];
         seq.forEach(([f, d, len]) => {
-          this.playMarimbaNote(f, now + d, len + 0.10, 0.26, false, 0.52);
-          this.playToyHorn(f * 0.5, now + d, len, 0.14);
+          this.playCartoonLead(f, now + d, len + 0.12, 0.34, false);
+          this.playCartoonBrass(f * 0.5, now + d, len, 0.22, false);
         });
-        [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => {
-          this.playMarimbaNote(f, now + 0.76 + i * 0.032, 0.78, 0.16, false, 0.65);
-        });
+        this.playTrainBell(now + 0.72, 0.28, false);
+        this.playTrainBell(now + 0.90, 0.24, false);
       }
 
       playTunnelWhoosh() {
@@ -2263,15 +2328,15 @@
           src.buffer = this.noiseBuffer;
           const filt = this.ctx.createBiquadFilter();
           filt.type = 'bandpass';
-          filt.frequency.setValueAtTime(240, now);
-          filt.frequency.exponentialRampToValueAtTime(760, now + 0.45);
+          filt.frequency.setValueAtTime(260, now);
+          filt.frequency.exponentialRampToValueAtTime(880, now + 0.42);
           filt.frequency.exponentialRampToValueAtTime(220, now + 1.0);
-          filt.Q.value = 1.8;
+          filt.Q.value = 2.0;
 
           const gain = this.ctx.createGain();
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(0.22, now + 0.38);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.05);
+          gain.gain.linearRampToValueAtTime(0.28, now + 0.35);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
 
           src.connect(filt);
           filt.connect(gain);
@@ -2285,7 +2350,7 @@
         if (!this.ctx || state.muted) return;
         const now = this.ctx.currentTime;
         [1046.50, 1318.51, 1567.98, 2093.00].forEach((f, i) => {
-          this.playMarimbaNote(f, now + i * 0.052, 0.30, 0.20, false, 0.62);
+          this.playCartoonLead(f, now + i * 0.05, 0.28, 0.28, false);
         });
       }
     }
@@ -2293,7 +2358,7 @@
     const sound = new SoundEngine();
 
     // =========================================================================
-    // 4. NATURAL BILINGUAL VOICE ENGINE
+    // 4. EXPRESSIVE CARTOON CHARACTER VOICE ENGINE
     // =========================================================================
     class VoiceEngine {
       constructor() {
@@ -2301,7 +2366,6 @@
         this.speakTimer = null;
         this.pollTimer = null;
         this.activeUtterance = null;
-        this.unlocked = false;
         this.loadVoices();
         try {
           if (window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {
@@ -2322,18 +2386,6 @@
         } catch (e) {}
       }
 
-      unlock() {
-        if (this.unlocked || !window.speechSynthesis) return;
-        this.unlocked = true;
-        this.loadVoices();
-        try {
-          const u = new SpeechSynthesisUtterance('');
-          u.volume = 0;
-          window.speechSynthesis.speak(u);
-          window.speechSynthesis.cancel();
-        } catch (e) {}
-      }
-
       getVoicesForLang(langCode) {
         if (!this.voices.length) this.loadVoices();
         const prefix = langCode === 'de' ? 'de' : 'tr';
@@ -2346,13 +2398,14 @@
       scoreVoice(v, prefix) {
         const name = `${v.name || ''} ${v.voiceURI || ''}`.toLowerCase();
         let score = 0;
-        if (/natural|neural|online|enhanced|premium|wavenet|studio/.test(name)) score += 70;
-        if (/siri/.test(name)) score += 55;
-        if (/google/.test(name)) score += 40;
-        if (prefix === 'tr' && /yelda|emel|filiz|seda|aleyna/.test(name)) score += 35;
-        if (prefix === 'de' && /anna|petra|helena|katja|amala|vicki|marlene|hedda/.test(name)) score += 35;
+        if (/natural|neural|online|enhanced|premium|wavenet|studio/.test(name)) score += 75;
+        if (/siri/.test(name)) score += 60;
+        if (/google/.test(name)) score += 45;
+        // Prefer bright, warm female/storyteller voices for cartoon character feel
+        if (prefix === 'tr' && /yelda|emel|filiz|seda|aleyna/.test(name)) score += 40;
+        if (prefix === 'de' && /anna|petra|helena|katja|amala|vicki|marlene|hedda/.test(name)) score += 40;
         if (v.localService === false) score += 12;
-        if (/compact|espeak|festival|eloquence|reed|shelley|sandy|grandpa|grandma|eddy|flo|rocko/.test(name)) score -= 60;
+        if (/compact|espeak|festival|eloquence|reed|shelley|sandy|grandpa|grandma|eddy|flo|rocko/.test(name)) score -= 65;
         if (prefix === 'de' && (v.lang || '').toLowerCase() === 'de-de') score += 8;
         if (prefix === 'tr' && (v.lang || '').toLowerCase() === 'tr-tr') score += 8;
         return score;
@@ -2398,8 +2451,10 @@
         clearInterval(this.pollTimer);
         try { window.speechSynthesis.cancel(); } catch (e) {}
 
-        const rate = Math.max(0.75, Math.min(1.15, audioPrefs.voiceRate || 0.96));
-        const estimatedMs = Math.max(1600, Math.min(6800, (cleanText.length * 98) / rate + 850));
+        const rate = Math.max(0.80, Math.min(1.18, audioPrefs.voiceRate || 1.0));
+        const basePitch = Math.max(0.95, Math.min(1.42, audioPrefs.voicePitch || 1.24));
+        const isExcited = /!/.test(cleanText) && cleanText.length < 28;
+        const estimatedMs = Math.max(1300, Math.min(5500, (cleanText.length * 88) / rate + 700));
 
         const run = () => {
           try {
@@ -2409,8 +2464,8 @@
             const v = this.pickVoice(state.lang);
             if (v) u.voice = v;
 
-            u.rate = rate;
-            u.pitch = 1.02;
+            u.rate = isExcited ? Math.min(1.18, rate * 1.04) : rate;
+            u.pitch = isExcited ? Math.min(1.45, basePitch + 0.08) : basePitch;
             u.volume = 1.0;
 
             sound.duckMusic(true, estimatedMs);
@@ -2420,6 +2475,10 @@
               if (this.activeUtterance === u) {
                 this.activeUtterance = null;
                 sound.duckMusic(false);
+                // Ensure mobile AudioContext didn't get paused by speech synthesis
+                if (sound.ctx && sound.ctx.state !== 'running') {
+                  sound.ctx.resume().catch(() => {});
+                }
               }
             };
 
@@ -2432,40 +2491,51 @@
             const startedAt = Date.now();
             this.pollTimer = setInterval(() => {
               const elapsed = Date.now() - startedAt;
-              if (elapsed > 450 && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+              if (elapsed > 380 && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
                 finish();
-              } else if (elapsed > estimatedMs + 600) {
+              } else if (elapsed > estimatedMs + 500) {
                 finish();
               }
-            }, 220);
+            }, 200);
           } catch (e) {
             sound.duckMusic(false);
           }
         };
 
         if (immediate) run();
-        else this.speakTimer = setTimeout(run, 45);
+        else this.speakTimer = setTimeout(run, 40);
       }
     }
 
     const voice = new VoiceEngine();
 
     // =========================================================================
-    // 4B. PARENT AUDIO & VOICE MIXER MODAL (🎙️)
+    // 4B. PARENT AUDIO, JENERIK & CARTOON VOICE MIXER MODAL (🎙️)
     // =========================================================================
     let audioModalEl = null;
 
     function refreshAudioModalVoices() {
       if (!audioModalEl) return;
       const sel = audioModalEl.querySelector('#audioVoiceSelect');
+      const songSel = audioModalEl.querySelector('#audioSongSelect');
       const t = UI_TEXT[state.lang] || UI_TEXT.tr;
       if (!sel) return;
       audioModalEl.querySelector('#audioModalTitle').textContent = `🎙️ ${t.audioTitle}`;
       audioModalEl.querySelector('#lblMusicVol').textContent = `🎵 ${t.musicLbl}`;
-      audioModalEl.querySelector('#lblSfxVol').textContent = `🚂 ${t.sfxLbl}`;
+      audioModalEl.querySelector('#lblSfxVol').textContent = `📯 ${t.sfxLbl}`;
       audioModalEl.querySelector('#lblVoiceSel').textContent = `🗣️ ${t.voiceLbl}`;
       audioModalEl.querySelector('#lblVoiceRate').textContent = `⚡ ${t.speedLbl}`;
+      audioModalEl.querySelector('#lblVoicePitch').textContent = `🎭 ${t.pitchLbl}`;
+      audioModalEl.querySelector('#lblSongSel').textContent = `🎼 ${t.songLbl}`;
       audioModalEl.querySelector('#btnTestVoice').textContent = t.testVoice;
+
+      if (songSel) {
+        songSel.innerHTML = `
+          <option value="0">${t.song1}</option>
+          <option value="1">${t.song2}</option>
+        `;
+        songSel.value = String(audioPrefs.songIdx || 0);
+      }
 
       const list = voice.getVoicesForLang(state.lang);
       const currentVal = state.lang === 'de' ? audioPrefs.voiceDe : audioPrefs.voiceTr;
@@ -2503,22 +2573,24 @@
           font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
         }
         #audioMixerCard {
-          width: 100%; max-width: 390px; background: #fffdf7; color: #1e293b;
-          border-radius: 24px; padding: 20px; border: 4px solid #f59e0b;
+          width: 100%; max-width: 390px; max-height: 88vh; overflow-y: auto;
+          background: #fffdf7; color: #1e293b;
+          border-radius: 24px; padding: 18px 20px; border: 4px solid #f59e0b;
           box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+          touch-action: pan-y;
         }
-        .am-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-        .am-title { font-size: 1.15rem; font-weight: 800; color: #0f172a; }
+        .am-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .am-title { font-size: 1.12rem; font-weight: 800; color: #0f172a; }
         .am-close {
           width: 38px; height: 38px; border-radius: 50%; border: none;
           background: #fee2e2; color: #b91c1c; font-size: 1.15rem; font-weight: 800; cursor: pointer;
         }
-        .am-row { margin-bottom: 13px; }
-        .am-label { display: flex; justify-content: space-between; font-size: 0.92rem; font-weight: 700; margin-bottom: 5px; }
+        .am-row { margin-bottom: 11px; }
+        .am-label { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; }
         .am-range { width: 100%; height: 10px; accent-color: #f59e0b; cursor: pointer; }
         .am-select {
-          width: 100%; padding: 10px 12px; border-radius: 12px; border: 2px solid #cbd5e1;
-          background: #ffffff; font-size: 0.92rem; font-weight: 600; color: #0f172a;
+          width: 100%; padding: 9px 11px; border-radius: 12px; border: 2px solid #cbd5e1;
+          background: #ffffff; font-size: 0.9rem; font-weight: 600; color: #0f172a;
         }
         .am-test {
           width: 100%; margin-top: 6px; padding: 12px; border-radius: 14px; border: none;
@@ -2539,22 +2611,30 @@
             <button class="am-close" id="btnCloseAudioModal" aria-label="Close">✕</button>
           </div>
           <div class="am-row">
+            <div class="am-label"><span id="lblSongSel">🎼 Jenerik Şarkısı</span></div>
+            <select class="am-select" id="audioSongSelect"></select>
+          </div>
+          <div class="am-row">
             <div class="am-label"><span id="lblMusicVol">🎵 Jenerik Müziği</span><span id="valMusicVol">${Math.round(audioPrefs.musicVol * 100)}%</span></div>
             <input class="am-range" id="rngMusicVol" type="range" min="0" max="100" value="${Math.round(audioPrefs.musicVol * 100)}" />
           </div>
           <div class="am-row">
-            <div class="am-label"><span id="lblSfxVol">🚂 Tren & Efektler</span><span id="valSfxVol">${Math.round(audioPrefs.sfxVol * 100)}%</span></div>
+            <div class="am-label"><span id="lblSfxVol">📯 Çizgi Film Efektleri</span><span id="valSfxVol">${Math.round(audioPrefs.sfxVol * 100)}%</span></div>
             <input class="am-range" id="rngSfxVol" type="range" min="0" max="100" value="${Math.round(audioPrefs.sfxVol * 100)}" />
           </div>
           <div class="am-row">
+            <div class="am-label"><span id="lblVoicePitch">🎭 Çizgi Film Tonu</span><span id="valVoicePitch">${Math.round(audioPrefs.voicePitch * 100)}%</span></div>
+            <input class="am-range" id="rngVoicePitch" type="range" min="95" max="142" value="${Math.round(audioPrefs.voicePitch * 100)}" />
+          </div>
+          <div class="am-row">
             <div class="am-label"><span id="lblVoiceRate">⚡ Konuşma Hızı</span><span id="valVoiceRate">${Math.round(audioPrefs.voiceRate * 100)}%</span></div>
-            <input class="am-range" id="rngVoiceRate" type="range" min="78" max="112" value="${Math.round(audioPrefs.voiceRate * 100)}" />
+            <input class="am-range" id="rngVoiceRate" type="range" min="82" max="116" value="${Math.round(audioPrefs.voiceRate * 100)}" />
           </div>
           <div class="am-row">
             <div class="am-label"><span id="lblVoiceSel">🗣️ Konuşma Sesi</span></div>
             <select class="am-select" id="audioVoiceSelect"></select>
           </div>
-          <button class="am-test" id="btnTestVoice">🔊 Sesi Dene</button>
+          <button class="am-test" id="btnTestVoice">🔊 Çizgi Film Sesini Dene</button>
         </div>
       `;
       document.body.appendChild(audioModalEl);
@@ -2566,6 +2646,14 @@
         sound.playPop(2);
         audioModalEl.style.display = 'none';
       });
+      audioModalEl.querySelector('#audioSongSelect').addEventListener('change', (e) => {
+        audioPrefs.songIdx = Number(e.target.value) || 0;
+        sound.currentStep = 0;
+        saveAudioPrefs();
+        sound.playTrainBell();
+        if (!state.musicOn) sound.setMusic(true);
+        updateHudUI();
+      });
       audioModalEl.querySelector('#rngMusicVol').addEventListener('input', (e) => {
         audioPrefs.musicVol = Number(e.target.value) / 100;
         audioModalEl.querySelector('#valMusicVol').textContent = `${e.target.value}%`;
@@ -2576,6 +2664,11 @@
         audioPrefs.sfxVol = Number(e.target.value) / 100;
         audioModalEl.querySelector('#valSfxVol').textContent = `${e.target.value}%`;
         sound.applyVolumes();
+        saveAudioPrefs();
+      });
+      audioModalEl.querySelector('#rngVoicePitch').addEventListener('input', (e) => {
+        audioPrefs.voicePitch = Number(e.target.value) / 100;
+        audioModalEl.querySelector('#valVoicePitch').textContent = `${e.target.value}%`;
         saveAudioPrefs();
       });
       audioModalEl.querySelector('#rngVoiceRate').addEventListener('input', (e) => {
@@ -2590,8 +2683,9 @@
         voice.speak(UI_TEXT[state.lang].testSample, true);
       });
       audioModalEl.querySelector('#btnTestVoice').addEventListener('click', () => {
-        sound.playWhistle(false);
-        setTimeout(() => voice.speak(UI_TEXT[state.lang].testSample, true), 260);
+        sound.init();
+        sound.playWhistle(true);
+        setTimeout(() => voice.speak(UI_TEXT[state.lang].testSample, true), 420);
       });
     }
 
@@ -2684,18 +2778,18 @@
 
     // Block pull-to-refresh & unwanted page scroll while keeping modals & shelf scrollable
     document.addEventListener('touchmove', (e) => {
-      if (e.target.closest('.free-shelf') || e.target.closest('.modal-scroll') || e.target.closest('input[type="range"]')) {
+      if (e.target.closest('.free-shelf') || e.target.closest('.modal-scroll') || e.target.closest('#audioMixerCard') || e.target.closest('input[type="range"]')) {
         return;
       }
       e.preventDefault();
     }, { passive: false });
 
-    document.addEventListener('contextmenu', (e) => e.preventDefault());
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        sound.pauseForBackground();
-        voice.cancel();
+    // Recover AudioContext on any tap (guarantees iOS/Android music never dies)
+    document.addEventListener('pointerdown', () => {
+      if (state.mode !== 'lang' && sound.ctx && sound.ctx.state !== 'running') {
+        sound.unlockAudioContext();
+      }
+    }, { passive: true });
       } else {
         sound.resumeFromBackground();
         requestWakeLock();
@@ -4182,6 +4276,7 @@
 
       // CORRECT ANSWER!
       state.lockedInput = true;
+      sound.playSlideUp();
       const targetSlotIdx = q.kind === 'word' ? q.filledCount : anim.trainWagons.length - 1;
       const slotPos = getWagonScreenPos(targetSlotIdx);
 
@@ -4428,6 +4523,7 @@
       el.starCount.textContent = String(state.stars);
       el.btnLangToggle.textContent = state.lang === 'tr' ? '🇹🇷' : '🇩🇪';
       el.btnMusic.classList.toggle('off', !state.musicOn);
+      sound.updateMusicIconAnim();
       el.btnMute.textContent = state.muted ? '🔇' : '🔊';
       el.btnMute.classList.toggle('off', state.muted);
 
@@ -4474,14 +4570,13 @@
 
     function enterGameWithLang(langCode) {
       state.lang = langCode;
-      sound.init();
-      voice.unlock();
-      requestWakeLock();
       setScreen('hub');
+      sound.init();
+      requestWakeLock();
       sound.playIntroJingle();
       setTimeout(() => {
         voice.speak(UI_TEXT[state.lang].welcome);
-      }, 650);
+      }, 950);
     }
 
     function startPlayMode(playType, customLevel = null) {
@@ -4671,7 +4766,7 @@
       sound.init();
       state.freeWagons = [];
       anim.trainWagons = [];
-      sound.playBubble(0);
+      sound.playSlideDown();
       voice.speak(UI_TEXT[state.lang].freeClear, true);
     });
 
