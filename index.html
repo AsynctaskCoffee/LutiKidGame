@@ -1,1497 +1,4 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Tren Ekspresi" />
-  <meta name="theme-color" content="#38bdf8" />
-  <title>Harf & Sayı Ekspresi / Buchstaben- & Zahlen-Express</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🚂</text></svg>" />
-  <style>
-    /* =====================================================================
-       SELF-CONTAINED ZERO-DEPENDENCY STYLES (100% OFFLINE & MOBILE READY)
-       ===================================================================== */
-    :root {
-      --font-toy: 'Fredoka', 'Nunito', 'Quicksand', 'Comic Sans MS', 'Chalkboard SE', ui-rounded, system-ui, -apple-system, sans-serif;
-      --shadow-toy: 0 6px 0 rgba(15, 23, 42, 0.24), 0 10px 22px rgba(15, 23, 42, 0.16);
-      --shadow-toy-sm: 0 4px 0 rgba(15, 23, 42, 0.24), 0 6px 12px rgba(15, 23, 42, 0.14);
-      --shadow-card: 0 16px 40px rgba(15, 23, 42, 0.22);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      -webkit-touch-callout: none;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      overscroll-behavior: none;
-      overscroll-behavior-y: none;
-      touch-action: none;
-      font-family: var(--font-toy);
-      background: #38bdf8;
-      color: #1e293b;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* Fullscreen animated world canvas */
-    #worldCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
-      touch-action: none;
-    }
-
-    /* Main UI overlay container */
-    #uiLayer {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      padding-left: env(safe-area-inset-left, 0px);
-      padding-right: env(safe-area-inset-right, 0px);
-      touch-action: none;
-    }
-
-    .interactive {
-      pointer-events: auto;
-    }
-
-    /* Tactile 3D Toy Buttons */
-    .toy-btn {
-      border: 4px solid #ffffff;
-      border-radius: 24px;
-      box-shadow: var(--shadow-toy);
-      cursor: pointer;
-      font-family: var(--font-toy);
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
-      outline: none;
-      touch-action: none;
-    }
-
-    .toy-btn:active {
-      transform: translateY(4px) scale(0.96);
-      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.24), 0 4px 8px rgba(15, 23, 42, 0.12);
-    }
-
-    .toy-btn-sm {
-      border: 3px solid #ffffff;
-      border-radius: 18px;
-      box-shadow: var(--shadow-toy-sm);
-      cursor: pointer;
-      font-family: var(--font-toy);
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
-      outline: none;
-      touch-action: none;
-      padding: 0;
-    }
-
-    .toy-btn-sm:active {
-      transform: translateY(3px) scale(0.94);
-      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.24);
-    }
-
-    /* Animations */
-    @keyframes popIn {
-      0% { transform: scale(0.72); opacity: 0; }
-      70% { transform: scale(1.04); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-7px); }
-    }
-
-    @keyframes wobble {
-      0%, 100% { transform: translateX(0) rotate(0deg); }
-      20% { transform: translateX(-8px) rotate(-6deg); }
-      40% { transform: translateX(8px) rotate(6deg); }
-      60% { transform: translateX(-5px) rotate(-4deg); }
-      80% { transform: translateX(5px) rotate(4deg); }
-    }
-
-    @keyframes hintGlow {
-      0%, 100% {
-        box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.95), 0 0 22px 6px rgba(250, 204, 21, 0.75), var(--shadow-toy);
-        transform: scale(1);
-      }
-      50% {
-        box-shadow: 0 0 0 7px rgba(253, 224, 71, 1), 0 0 32px 12px rgba(250, 204, 21, 0.95), var(--shadow-toy);
-        transform: scale(1.08);
-      }
-    }
-
-    @keyframes pulseRing {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.07); }
-    }
-
-    @keyframes countBounce {
-      0% { transform: scale(1); }
-      40% { transform: scale(1.42) rotate(-8deg); }
-      75% { transform: scale(0.92) rotate(5deg); }
-      100% { transform: scale(1.12); }
-    }
-
-    .pop-in { animation: popIn 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
-    .float-slow { animation: floatSlow 2.8s ease-in-out infinite; }
-    .wobble { animation: wobble 0.45s ease-in-out; }
-    .hint-glow { animation: hintGlow 1.05s ease-in-out infinite !important; }
-    .pulse-soft { animation: pulseRing 1.9s ease-in-out infinite; }
-    .count-bounce { animation: countBounce 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
-
-    /* =====================================================================
-       TOP HEADER BAR
-       ===================================================================== */
-    #topBar {
-      width: 100%;
-      padding: 10px 12px 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      z-index: 20;
-    }
-
-    .bar-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .icon-btn {
-      width: 46px;
-      height: 46px;
-      font-size: 23px;
-      color: #ffffff;
-    }
-
-    .btn-home { background: linear-gradient(180deg, #fb923c, #ea580c); }
-    .btn-garage { background: linear-gradient(180deg, #a855f7, #7e22ce); }
-    .btn-fs { background: linear-gradient(180deg, #6366f1, #4338ca); }
-    .btn-music { background: linear-gradient(180deg, #f472b6, #db2777); }
-    .btn-mute { background: linear-gradient(180deg, #38bdf8, #0284c7); }
-    .btn-lang { background: #ffffff; color: #1e293b; }
-    .btn-off { filter: grayscale(0.85) brightness(0.9); opacity: 0.78; }
-
-    .star-pill {
-      height: 46px;
-      padding: 0 14px;
-      border-radius: 22px;
-      border: 3px solid #ffffff;
-      background: linear-gradient(180deg, #fef08a, #facc15);
-      box-shadow: var(--shadow-toy-sm);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 20px;
-      font-weight: 900;
-      color: #854d0e;
-    }
-
-    .level-pill {
-      height: 46px;
-      padding: 0 13px;
-      border-radius: 22px;
-      border: 3px solid #ffffff;
-      background: linear-gradient(180deg, #4ade80, #16a34a);
-      box-shadow: var(--shadow-toy-sm);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 18px;
-      font-weight: 900;
-      color: #ffffff;
-      cursor: pointer;
-    }
-
-    /* =====================================================================
-       CENTER STAGE & OVERLAYS
-       ===================================================================== */
-    #centerStage {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 6px 12px;
-      position: relative;
-      min-height: 0;
-    }
-
-    /* 1. LANGUAGE SELECTION CARD */
-    #screenLang {
-      position: relative;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 6px solid #ffffff;
-      border-radius: 34px;
-      box-shadow: var(--shadow-card);
-      padding: 26px 22px 24px;
-      width: 100%;
-      max-width: 440px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-    }
-
-    #btnLangFullscreen {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 42px;
-      height: 42px;
-    }
-
-    .lang-hero {
-      font-size: 54px;
-      line-height: 1;
-      margin-top: 4px;
-    }
-
-    .lang-title {
-      margin: 0;
-      font-size: 24px;
-      font-weight: 900;
-      color: #0f172a;
-      line-height: 1.2;
-    }
-
-    .lang-sub {
-      margin: -8px 0 0;
-      font-size: 14px;
-      font-weight: 700;
-      color: #64748b;
-    }
-
-    .lang-btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      width: 100%;
-    }
-
-    .lang-card-btn {
-      flex-direction: column;
-      padding: 18px 10px;
-      border-radius: 26px;
-      color: #ffffff;
-      font-size: 20px;
-    }
-
-    .lang-card-btn .flag {
-      font-size: 46px;
-      line-height: 1;
-    }
-
-    .btn-tr { background: linear-gradient(180deg, #f87171, #dc2626); }
-    .btn-de { background: linear-gradient(180deg, #fbbf24, #d97706); }
-
-    /* 2. MAIN HUB MENU */
-    #screenHub {
-      width: 100%;
-      max-width: 520px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 36px;
-    }
-
-    .hub-adventure-btn {
-      width: 100%;
-      padding: 16px 20px;
-      border-radius: 28px;
-      background: linear-gradient(135deg, #22c55e 0%, #10b981 55%, #059669 100%);
-      color: #ffffff;
-      justify-content: space-between;
-    }
-
-    .hub-adv-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      text-align: left;
-    }
-
-    .hub-adv-icon {
-      font-size: 44px;
-      line-height: 1;
-      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.2));
-    }
-
-    .hub-adv-title {
-      font-size: 22px;
-      font-weight: 900;
-      line-height: 1.15;
-    }
-
-    .hub-adv-badge {
-      display: inline-block;
-      margin-top: 4px;
-      padding: 3px 10px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.24);
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .hub-adv-play {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: #fef08a;
-      color: #854d0e;
-      font-size: 26px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: inset 0 -3px 0 rgba(0,0,0,0.12);
-      flex-shrink: 0;
-    }
-
-    .hub-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 11px;
-      width: 100%;
-    }
-
-    .hub-mode-btn {
-      flex-direction: column;
-      padding: 14px 10px;
-      border-radius: 26px;
-      color: #ffffff;
-      gap: 4px;
-    }
-
-    .hub-mode-btn .big-ico {
-      font-size: 38px;
-      line-height: 1.05;
-      filter: drop-shadow(0 3px 2px rgba(0,0,0,0.16));
-    }
-
-    .hub-mode-btn .mode-lbl {
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 0.2px;
-    }
-
-    .bg-colors { background: linear-gradient(180deg, #f472b6, #e11d48); }
-    .bg-numbers { background: linear-gradient(180deg, #38bdf8, #2563eb); }
-    .bg-letters { background: linear-gradient(180deg, #fbbf24, #ea580c); }
-    .bg-free { background: linear-gradient(180deg, #c084fc, #7c3aed); }
-
-    /* 3. TASK PROMPT STAGE (Sits cleanly in upper sky, never over train) */
-    #taskStage {
-      position: absolute;
-      top: 4px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 20px);
-      max-width: 560px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    #promptCard {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 5px solid #ffffff;
-      border-radius: 28px;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      min-height: 82px;
-    }
-
-    #btnRepeatPrompt {
-      width: 58px;
-      height: 58px;
-      border-radius: 20px;
-      background: linear-gradient(180deg, #38bdf8, #0284c7);
-      color: #ffffff;
-      font-size: 30px;
-      flex-shrink: 0;
-    }
-
-    #promptVisual {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      min-height: 58px;
-    }
-
-    .count-item {
-      font-size: 34px;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2px;
-      border-radius: 12px;
-      transition: transform 0.15s ease;
-    }
-
-    .count-item.counted {
-      filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.95));
-      transform: scale(1.12);
-    }
-
-    .pattern-dot {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 4px solid #ffffff;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 22px;
-      color: #ffffff;
-    }
-
-    .pattern-q {
-      background: #fef08a;
-      color: #a16207;
-      border: 4px dashed #eab308;
-    }
-
-    .prompt-big-emoji {
-      font-size: 52px;
-      line-height: 1;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.14));
-      cursor: pointer;
-    }
-
-    .prompt-combo-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 64px;
-      height: 60px;
-      padding: 0 16px;
-      border-radius: 20px;
-      border: 4px solid #ffffff;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.2);
-      color: #ffffff;
-      font-size: 34px;
-      font-weight: 900;
-      text-shadow: 0 2px 3px rgba(0,0,0,0.25);
-    }
-
-    .prompt-seq-chip {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: #e0f2fe;
-      border: 3px solid #7dd3fc;
-      color: #0369a1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      font-weight: 900;
-    }
-
-    .prompt-seq-chip.missing {
-      background: #fef08a;
-      border: 3px dashed #eab308;
-      color: #a16207;
-    }
-
-    /* Word Train Prompt (Picture + Step-by-Step Letter Tiles) */
-    .word-prompt-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      width: 100%;
-    }
-
-    .word-prompt-emoji {
-      font-size: 46px;
-      line-height: 1;
-      flex-shrink: 0;
-      cursor: pointer;
-      filter: drop-shadow(0 4px 5px rgba(0,0,0,0.14));
-    }
-
-    .word-tiles {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      flex-wrap: nowrap;
-    }
-
-    .word-tile {
-      width: clamp(32px, 8.6vw, 44px);
-      height: clamp(38px, 9.6vw, 48px);
-      border-radius: 13px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(20px, 5.4vw, 27px);
-      font-weight: 900;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
-    }
-
-    .word-tile.done {
-      background: linear-gradient(180deg, #4ade80, #16a34a);
-      border: 3px solid #ffffff;
-      color: #ffffff;
-      box-shadow: 0 3px 8px rgba(22, 163, 74, 0.35);
-      text-shadow: 0 2px 2px rgba(0,0,0,0.22);
-    }
-
-    .word-tile.current {
-      background: linear-gradient(180deg, #fef08a, #facc15);
-      border: 3px solid #ca8a04;
-      color: #854d0e;
-      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45), 0 4px 10px rgba(202, 138, 4, 0.35);
-      animation: pulseRing 1.35s ease-in-out infinite;
-      cursor: pointer;
-    }
-
-    .word-tile.upcoming {
-      background: #f1f5f9;
-      border: 3px dashed #cbd5e1;
-      color: #94a3b8;
-    }
-
-    .progress-dots {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.78);
-      padding: 4px 12px;
-      border-radius: 99px;
-      border: 2px solid #ffffff;
-    }
-
-    .prog-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #cbd5e1;
-      transition: all 0.25s ease;
-    }
-
-    .prog-dot.done {
-      background: #22c55e;
-      transform: scale(1.15);
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
-    }
-
-    .prog-dot.active {
-      background: #facc15;
-      transform: scale(1.2);
-      box-shadow: 0 0 8px rgba(250, 204, 21, 0.8);
-    }
-
-    /* =====================================================================
-       BOTTOM DOCKS (ANSWER WAGONS & FREE PLAY CONTROLS)
-       ===================================================================== */
-    #bottomDock {
-      width: 100%;
-      padding: 8px 12px 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      z-index: 20;
-    }
-
-    /* Task Answer Wagons Tray */
-    #answerRow {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      width: 100%;
-      max-width: 520px;
-    }
-
-    .answer-wagon {
-      position: relative;
-      width: 96px;
-      height: 86px;
-      border-radius: 22px;
-      border: 5px solid #ffffff;
-      box-shadow: var(--shadow-toy);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      font-size: 40px;
-      font-weight: 900;
-      text-shadow: 0 3px 4px rgba(0, 0, 0, 0.28);
-      cursor: grab;
-      touch-action: none;
-      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
-    }
-
-    .answer-wagon:active {
-      transform: scale(0.95);
-    }
-
-    /* Cute decorative toy wheels on bottom of answer wagons */
-    .answer-wagon::before,
-    .answer-wagon::after {
-      content: '';
-      position: absolute;
-      bottom: -10px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #334155;
-      border: 4px solid #cbd5e1;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-      pointer-events: none;
-    }
-    .answer-wagon::before { left: 14px; }
-    .answer-wagon::after { right: 14px; }
-
-    .answer-wagon.dragging-source {
-      opacity: 0.35;
-      transform: scale(0.92);
-    }
-
-    /* Floating clone during drag */
-    #dragGhost {
-      position: fixed;
-      z-index: 999;
-      pointer-events: none;
-      transform: translate(-50%, -50%) scale(1.12) rotate(-3deg);
-      margin: 0;
-    }
-
-    /* Free Play Dock */
-    #freeDock {
-      width: 100%;
-      max-width: 680px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .free-controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: nowrap;
-    }
-
-    .free-ctrl-btn {
-      height: 48px;
-      padding: 0 13px;
-      border-radius: 18px;
-      font-size: 22px;
-      color: #ffffff;
-      flex: 1;
-      max-width: 96px;
-    }
-
-    #freeTileTray {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      padding: 6px 8px 10px;
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 4px solid #ffffff;
-      border-radius: 22px;
-      box-shadow: var(--shadow-toy-sm);
-      touch-action: pan-x;
-      overscroll-behavior-x: contain;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-    }
-    #freeTileTray::-webkit-scrollbar { display: none; }
-
-    .free-tile {
-      flex: 0 0 auto;
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
-      border: 3px solid #ffffff;
-      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.22);
-      color: #ffffff;
-      font-size: 24px;
-      font-weight: 900;
-      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .free-tile:active {
-      transform: scale(0.9);
-    }
-
-    /* =====================================================================
-       MODALS (20-LEVEL MAP, LEVEL COMPLETE, GARAGE, TOAST)
-       ===================================================================== */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      background: rgba(15, 23, 42, 0.56);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 480px;
-      max-height: 84dvh;
-      background: #ffffff;
-      border: 6px solid #fef08a;
-      border-radius: 32px;
-      box-shadow: var(--shadow-card);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .modal-header {
-      padding: 14px 18px;
-      background: linear-gradient(180deg, #fef9c3, #fef08a);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .modal-title {
-      font-size: 22px;
-      font-weight: 900;
-      color: #854d0e;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .modal-close {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
-      background: #ef4444;
-      color: #ffffff;
-      font-size: 20px;
-    }
-
-    .modal-body {
-      padding: 14px;
-      overflow-y: auto;
-      touch-action: pan-y;
-      overscroll-behavior-y: contain;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    /* 20 Levels Grid */
-    #levelsGrid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
-
-    .level-node {
-      aspect-ratio: 1 / 1.05;
-      border-radius: 20px;
-      border: 4px solid #ffffff;
-      box-shadow: var(--shadow-toy-sm);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      cursor: pointer;
-      position: relative;
-      color: #ffffff;
-      font-weight: 900;
-      padding: 4px;
-    }
-
-    .level-node.unlocked {
-      background: linear-gradient(180deg, #38bdf8, #0284c7);
-    }
-
-    .level-node.completed {
-      background: linear-gradient(180deg, #4ade80, #16a34a);
-    }
-
-    .level-node.current {
-      background: linear-gradient(180deg, #fbbf24, #ea580c);
-      animation: pulseRing 1.7s ease-in-out infinite;
-    }
-
-    .level-node.locked {
-      background: linear-gradient(180deg, #cbd5e1, #94a3b8);
-      color: #475569;
-      opacity: 0.85;
-    }
-
-    .level-num {
-      font-size: 22px;
-      line-height: 1;
-    }
-
-    .level-ico {
-      font-size: 18px;
-      line-height: 1;
-    }
-
-    .level-stars {
-      font-size: 11px;
-      line-height: 1;
-      letter-spacing: -1px;
-    }
-
-    /* Garage Grid */
-    #garageGrid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    .garage-item {
-      border-radius: 24px;
-      border: 4px solid #e2e8f0;
-      padding: 14px 10px;
-      background: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      text-align: center;
-      transition: transform 0.12s ease;
-    }
-
-    .garage-item:active { transform: scale(0.95); }
-
-    .garage-item.selected {
-      border-color: #22c55e;
-      background: #f0fdf4;
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3);
-    }
-
-    .garage-swatch {
-      width: 72px;
-      height: 42px;
-      border-radius: 14px;
-      border: 4px solid #ffffff;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-    }
-
-    .garage-name {
-      font-size: 15px;
-      font-weight: 900;
-      color: #1e293b;
-    }
-
-    .garage-status {
-      font-size: 13px;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 99px;
-    }
-
-    /* Level Complete Celebration Card */
-    .win-card {
-      background: rgba(255, 255, 255, 0.96);
-      border: 6px solid #facc15;
-      border-radius: 34px;
-      padding: 24px 22px;
-      max-width: 360px;
-      width: 100%;
-      text-align: center;
-      box-shadow: var(--shadow-card);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .win-stars {
-      font-size: 52px;
-      line-height: 1;
-      letter-spacing: 6px;
-      filter: drop-shadow(0 4px 6px rgba(234, 179, 8, 0.4));
-    }
-
-    .win-title {
-      font-size: 28px;
-      font-weight: 900;
-      color: #15803d;
-      margin: 0;
-    }
-
-    .win-actions {
-      display: flex;
-      gap: 12px;
-      width: 100%;
-    }
-
-    .win-btn-map {
-      flex: 1;
-      height: 60px;
-      background: linear-gradient(180deg, #38bdf8, #0284c7);
-      color: #ffffff;
-      font-size: 26px;
-    }
-
-    .win-btn-next {
-      flex: 2;
-      height: 60px;
-      background: linear-gradient(180deg, #4ade80, #16a34a);
-      color: #ffffff;
-      font-size: 28px;
-    }
-
-    /* Non-blocking Toast (iOS Fullscreen Tip) */
-    #toastBox {
-      position: fixed;
-      top: 66px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 60;
-      background: rgba(15, 23, 42, 0.94);
-      color: #ffffff;
-      border: 3px solid #ffffff;
-      border-radius: 20px;
-      padding: 12px 16px;
-      max-width: 320px;
-      width: calc(100% - 32px);
-      text-align: center;
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1.35;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-      cursor: pointer;
-    }
-
-    /* =====================================================================
-       COMPACT LANDSCAPE PHONE ADAPTATION (height <= 500px)
-       ===================================================================== */
-    @media (max-height: 500px) {
-      #topBar { padding: 5px 10px 2px; }
-      .icon-btn { width: 38px; height: 38px; font-size: 19px; border-radius: 14px; }
-      .star-pill, .level-pill { height: 38px; font-size: 15px; padding: 0 10px; }
-      #screenLang { padding: 14px 18px; gap: 10px; max-width: 460px; }
-      .lang-hero { font-size: 36px; margin-top: 0; }
-      .lang-title { font-size: 19px; }
-      .lang-card-btn { padding: 10px; font-size: 17px; }
-      .lang-card-btn .flag { font-size: 34px; }
-      #screenHub { max-width: 560px; gap: 8px; margin-bottom: 16px; }
-      .hub-adventure-btn { padding: 10px 16px; }
-      .hub-adv-icon { font-size: 32px; }
-      .hub-adv-title { font-size: 18px; }
-      .hub-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
-      .hub-mode-btn { padding: 8px 6px; }
-      .hub-mode-btn .big-ico { font-size: 28px; }
-      .hub-mode-btn .mode-lbl { font-size: 13px; }
-      #promptCard { min-height: 56px; padding: 6px 10px; border-width: 4px; }
-      #btnRepeatPrompt { width: 44px; height: 44px; font-size: 22px; }
-      .count-item { font-size: 26px; }
-      .prompt-big-emoji { font-size: 38px; }
-      .pattern-dot { width: 32px; height: 32px; font-size: 17px; }
-      .prompt-combo-badge { height: 44px; min-width: 48px; font-size: 24px; }
-      .word-prompt-emoji { font-size: 34px; }
-      .word-tile { width: 32px; height: 34px; font-size: 19px; border-radius: 10px; }
-      #bottomDock { padding: 4px 10px 8px; }
-      .answer-wagon { width: 76px; height: 64px; font-size: 30px; border-width: 4px; border-radius: 18px; }
-      .answer-wagon::before, .answer-wagon::after { width: 16px; height: 16px; bottom: -8px; }
-      .free-ctrl-btn { height: 38px; font-size: 18px; }
-      .free-tile { width: 42px; height: 42px; font-size: 20px; }
-    }
-  </style>
-</head>
-<body>
-  <!-- LIVE ANIMATED TRAIN WORLD -->
-  <canvas id="worldCanvas"></canvas>
-
-  <!-- INTERACTIVE UI OVERLAY -->
-  <div id="uiLayer">
-    <!-- TOP BAR (Shown after language is chosen) -->
-    <header id="topBar" class="hidden">
-      <div class="bar-group interactive">
-        <button id="btnHome" type="button" class="toy-btn-sm icon-btn btn-home hidden" aria-label="Home">🏠</button>
-        <div id="starDisplay" class="star-pill"><span>⭐</span><span id="starCount">0</span></div>
-        <button id="btnLevelPill" type="button" class="level-pill hidden" aria-label="Levels">
-          <span>🗺️</span><span id="levelPillText">1/20</span>
-        </button>
-        <button id="btnGarage" type="button" class="toy-btn-sm icon-btn btn-garage" aria-label="Garage">🚂</button>
-      </div>
-
-      <div class="bar-group interactive">
-        <button id="btnFullscreen" type="button" class="toy-btn-sm icon-btn btn-fs" aria-label="Fullscreen">
-          <svg id="iconFsEnter" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
-          </svg>
-          <svg id="iconFsExit" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 14h6v6m10-10h-6V4m0 6 7-7M3 21l7-7"/>
-          </svg>
-        </button>
-        <button id="btnMusic" type="button" class="toy-btn-sm icon-btn btn-music" aria-label="Music">🎵</button>
-        <button id="btnMute" type="button" class="toy-btn-sm icon-btn btn-mute" aria-label="Sound">🔊</button>
-        <button id="btnLangSwitch" type="button" class="toy-btn-sm icon-btn btn-lang" aria-label="Language">🇹🇷</button>
-      </div>
-    </header>
-
-    <!-- CENTER STAGE -->
-    <main id="centerStage">
-      <!-- 1. PARENT LANGUAGE PICKER -->
-      <section id="screenLang" class="interactive pop-in">
-        <button id="btnLangFullscreen" type="button" class="toy-btn-sm icon-btn btn-fs" aria-label="Fullscreen">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
-          </svg>
-        </button>
-        <div class="lang-hero float-slow">🚂🌈✨</div>
-        <h1 class="lang-title">Harf &amp; Sayı Ekspresi<br/>Zahlen- &amp; Buchstaben-Express</h1>
-        <p class="lang-sub">Dil Seç / Sprache wählen</p>
-        <div class="lang-btn-row">
-          <button id="chooseTR" type="button" class="toy-btn lang-card-btn btn-tr">
-            <span class="flag">🇹🇷</span>
-            <span>Türkçe</span>
-          </button>
-          <button id="chooseDE" type="button" class="toy-btn lang-card-btn btn-de">
-            <span class="flag">🇩🇪</span>
-            <span>Deutsch</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- 2. MAIN HUB MENU -->
-      <section id="screenHub" class="hidden interactive pop-in">
-        <button id="btnModeAdventure" type="button" class="toy-btn hub-adventure-btn">
-          <div class="hub-adv-left">
-            <span class="hub-adv-icon">🗺️</span>
-            <div>
-              <div id="lblAdvTitle" class="hub-adv-title">20 Bölüm Macera</div>
-              <span id="lblAdvBadge" class="hub-adv-badge">Bölüm 1 / 20</span>
-            </div>
-          </div>
-          <div class="hub-adv-play">▶</div>
-        </button>
-
-        <div class="hub-grid">
-          <button id="btnModeColors" type="button" class="toy-btn hub-mode-btn bg-colors">
-            <span class="big-ico">🌈</span>
-            <span id="lblColors" class="mode-lbl">Renkler</span>
-          </button>
-          <button id="btnModeNumbers" type="button" class="toy-btn hub-mode-btn bg-numbers">
-            <span class="big-ico">🔢</span>
-            <span id="lblNumbers" class="mode-lbl">Sayılar</span>
-          </button>
-          <button id="btnModeLetters" type="button" class="toy-btn hub-mode-btn bg-letters">
-            <span class="big-ico">🔤</span>
-            <span id="lblLetters" class="mode-lbl">Harfler</span>
-          </button>
-          <button id="btnModeFree" type="button" class="toy-btn hub-mode-btn bg-free">
-            <span class="big-ico">🚂</span>
-            <span id="lblFree" class="mode-lbl">Serbest</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- 3. TASK PROMPT STAGE -->
-      <section id="taskStage" class="hidden">
-        <div id="promptCard" class="interactive pop-in">
-          <button id="btnRepeatPrompt" type="button" class="toy-btn-sm pulse-soft" aria-label="Repeat">🔊</button>
-          <div id="promptVisual"></div>
-        </div>
-        <div id="progressDots" class="progress-dots hidden"></div>
-      </section>
-    </main>
-
-    <!-- BOTTOM DOCK -->
-    <footer id="bottomDock" class="hidden">
-      <!-- Answer Wagons (Task Modes) -->
-      <div id="answerRow" class="hidden interactive"></div>
-
-      <!-- Free Play Sandbox Controls -->
-      <div id="freeDock" class="hidden interactive">
-        <div class="free-controls">
-          <button id="btnFreeWhistle" type="button" class="toy-btn-sm free-ctrl-btn" style="background:linear-gradient(180deg,#fb923c,#ea580c)" aria-label="Whistle">💨</button>
-          <button id="btnFreeSpeed" type="button" class="toy-btn-sm free-ctrl-btn" style="background:linear-gradient(180deg,#4ade80,#16a34a)" aria-label="Speed">🐇</button>
-          <button id="btnFreeTunnel" type="button" class="toy-btn-sm free-ctrl-btn" style="background:linear-gradient(180deg,#60a5fa,#2563eb)" aria-label="Tunnel">⛰️</button>
-          <button id="btnFreeRead" type="button" class="toy-btn-sm free-ctrl-btn" style="background:linear-gradient(180deg,#facc15,#ca8a04)" aria-label="Read Train">🔊🚂</button>
-          <button id="btnFreeClear" type="button" class="toy-btn-sm free-ctrl-btn" style="background:linear-gradient(180deg,#f87171,#dc2626)" aria-label="Clear">🗑️</button>
-        </div>
-        <div id="freeTileTray" class="scrollable-area"></div>
-      </div>
-    </footer>
-  </div>
-
-  <!-- MODAL: 20-LEVEL ADVENTURE MAP -->
-  <div id="modalLevels" class="modal-backdrop interactive hidden">
-    <div class="modal-card pop-in">
-      <div class="modal-header">
-        <div class="modal-title"><span>🗺️</span><span id="lblLevelsTitle">Macera Haritası</span></div>
-        <button id="btnCloseLevels" type="button" class="toy-btn-sm modal-close" aria-label="Close">✖</button>
-      </div>
-      <div class="modal-body scrollable-area">
-        <div id="levelsGrid"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: TRAIN GARAGE -->
-  <div id="modalGarage" class="modal-backdrop interactive hidden">
-    <div class="modal-card pop-in">
-      <div class="modal-header">
-        <div class="modal-title"><span>🚂</span><span id="lblGarageTitle">Tren Garajı</span></div>
-        <button id="btnCloseGarage" type="button" class="toy-btn-sm modal-close" aria-label="Close">✖</button>
-      </div>
-      <div class="modal-body scrollable-area">
-        <div id="garageGrid"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: LEVEL COMPLETE CELEBRATION -->
-  <div id="modalWin" class="modal-backdrop interactive hidden">
-    <div class="win-card pop-in">
-      <div id="winStars" class="win-stars">⭐⭐⭐</div>
-      <h2 id="winTitle" class="win-title">Harika!</h2>
-      <div id="winBadge" style="font-size:48px;line-height:1;">🏆🚂</div>
-      <div class="win-actions">
-        <button id="btnWinMap" type="button" class="toy-btn win-btn-map" aria-label="Map">🗺️</button>
-        <button id="btnWinNext" type="button" class="toy-btn win-btn-next" aria-label="Next">▶</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- NON-BLOCKING TOAST -->
-  <div id="toastBox" class="hidden interactive"></div>
-
-  <script>
-  (() => {
-    'use strict';
-
-    // =========================================================================
-    // 1. STATIC DATA: COLORS, ALPHABETS, BIOMES, TRAINS & 20 SIMPLE LEVELS
-    // =========================================================================
-    const COLORS = [
-      { id: 'red',    hex: '#ef4444', dark: '#b91c1c', tr: 'Kırmızı', de: 'Rot' },
-      { id: 'blue',   hex: '#3b82f6', dark: '#1d4ed8', tr: 'Mavi',    de: 'Blau' },
-      { id: 'yellow', hex: '#eab308', dark: '#a16207', tr: 'Sarı',    de: 'Gelb' },
-      { id: 'green',  hex: '#22c55e', dark: '#15803d', tr: 'Yeşil',   de: 'Grün' },
-      { id: 'orange', hex: '#f97316', dark: '#c2410c', tr: 'Turuncu', de: 'Orange' },
-      { id: 'purple', hex: '#a855f7', dark: '#7e22ce', tr: 'Mor',     de: 'Lila' }
-    ];
-
-    const COLOR_OBJECTS = [
-      { emoji: '🍓', colorId: 'red',    tr: 'Çilek',   de: 'Erdbeere' },
-      { emoji: '🍎', colorId: 'red',    tr: 'Elma',    de: 'Apfel' },
-      { emoji: '🐞', colorId: 'red',    tr: 'Uğur böceği', de: 'Marienkäfer' },
-      { emoji: '🐳', colorId: 'blue',   tr: 'Balina',  de: 'Wal' },
-      { emoji: '💧', colorId: 'blue',   tr: 'Su damlası', de: 'Wassertropfen' },
-      { emoji: '🍌', colorId: 'yellow', tr: 'Muz',     de: 'Banane' },
-      { emoji: '☀️', colorId: 'yellow', tr: 'Güneş',   de: 'Sonne' },
-      { emoji: '🍋', colorId: 'yellow', tr: 'Limon',   de: 'Zitrone' },
-      { emoji: '🐸', colorId: 'green',  tr: 'Kurbağa', de: 'Frosch' },
-      { emoji: '🌳', colorId: 'green',  tr: 'Ağaç',    de: 'Baum' },
-      { emoji: '🐢', colorId: 'green',  tr: 'Kaplumbağa', de: 'Schildkröte' },
-      { emoji: '🥕', colorId: 'orange', tr: 'Havuç',   de: 'Karotte' },
-      { emoji: '🍊', colorId: 'orange', tr: 'Portakal', de: 'Orange' },
-      { emoji: '🍇', colorId: 'purple', tr: 'Üzüm',    de: 'Traube' },
-      { emoji: '🍆', colorId: 'purple', tr: 'Patlıcan', de: 'Aubergine' }
-    ];
-
-    const COUNT_ITEMS = [
-      { emoji: '🍎', tr: 'elma',   de: 'Äpfel' },
-      { emoji: '⭐', tr: 'yıldız', de: 'Sterne' },
-      { emoji: '🍓', tr: 'çilek',  de: 'Erdbeeren' },
-      { emoji: '🍌', tr: 'muz',    de: 'Bananen' },
-      { emoji: '🎈', tr: 'balon',  de: 'Ballons' },
-      { emoji: '🐥', tr: 'civciv', de: 'Küken' }
-    ];
-
-    const NUM_WORDS = {
-      tr: ['', 'Bir', 'İki', 'Üç', 'Dört', 'Beş', 'Altı', 'Yedi', 'Sekiz', 'Dokuz', 'On'],
-      de: ['', 'Eins', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn']
-    };
-
-    // Clear child-friendly phonetic pronunciation for every TR & DE letter
-    const LETTER_PHONETIC = {
-      tr: {
-        A:'A', B:'Be', C:'Ce', Ç:'Çe', D:'De', E:'E', F:'Fe', G:'Ge', Ğ:'Yumuşak Ge',
-        H:'He', I:'I', İ:'İ', J:'Je', K:'Ke', L:'Le', M:'Me', N:'Ne', O:'O', Ö:'Ö',
-        P:'Pe', R:'Re', S:'Se', Ş:'Şe', T:'Te', U:'U', Ü:'Ü', V:'Ve', Y:'Ye', Z:'Ze'
-      },
-      de: {
-        A:'A', Ä:'Ä', B:'Be', C:'Ze', D:'De', E:'E', F:'Ef', G:'Ge', H:'Ha', I:'I',
-        J:'Jot', K:'Ka', L:'El', M:'Em', N:'En', O:'O', Ö:'Ö', P:'Pe', Q:'Ku', R:'Er',
-        S:'Es', ß:'Eszett', T:'Te', U:'U', Ü:'Ü', V:'Vau', W:'We', X:'Ix', Y:'Ypsilon', Z:'Zet'
-      }
-    };
-
-    // 5-year-old storybook, kindergarten/school & friend playtime word bank (3-5 letters)
-    const WORD_BANK = {
-      tr: [
-        { word: 'TOP',   emoji: '⚽', easy: true },
-        { word: 'AYI',   emoji: '🧸', easy: true },
-        { word: 'ARI',   emoji: '🐝', easy: true },
-        { word: 'KUŞ',   emoji: '🐦', easy: true, special: true },
-        { word: 'KUM',   emoji: '🏖️', easy: true },
-        { word: 'SÜT',   emoji: '🥛', easy: true, special: true },
-        { word: 'MUZ',   emoji: '🍌', easy: true },
-        { word: 'FİL',   emoji: '🐘', easy: true, special: true },
-        { word: 'KEK',   emoji: '🧁', easy: true },
-        { word: 'TREN',  emoji: '🚂', easy: false },
-        { word: 'KEDİ',  emoji: '🐱', easy: false, special: true },
-        { word: 'ELMA',  emoji: '🍎', easy: false },
-        { word: 'OKUL',  emoji: '🏫', easy: false },
-        { word: 'OYUN',  emoji: '🎲', easy: false },
-        { word: 'PARK',  emoji: '🛝', easy: false },
-        { word: 'KALE',  emoji: '🏰', easy: false },
-        { word: 'GEMİ',  emoji: '⛵', easy: false, special: true },
-        { word: 'UÇAK',  emoji: '✈️', easy: false, special: true },
-        { word: 'DİNO',  emoji: '🦖', easy: false, special: true },
-        { word: 'BOYA',  emoji: '🎨', easy: false },
-        { word: 'AĞAÇ',  emoji: '🌳', easy: false, special: true },
-        { word: 'KÖPEK', emoji: '🐶', easy: false, special: true },
-        { word: 'BALON', emoji: '🎈', easy: false },
-        { word: 'GÜNEŞ', emoji: '☀️', easy: false, special: true },
-        { word: 'KİTAP', emoji: '📖', easy: false, special: true },
-        { word: 'ROBOT', emoji: '🤖', easy: false },
-        { word: 'ASLAN', emoji: '🦁', easy: false },
-        { word: 'ÇİÇEK', emoji: '🌸', easy: false, special: true },
-        { word: 'PASTA', emoji: '🎂', easy: false },
-        { word: 'BULUT', emoji: '☁️', easy: false }
-      ],
-      de: [
-        { word: 'ZUG',   emoji: '🚂', easy: true },
-        { word: 'BÄR',   emoji: '🧸', easy: true, special: true },
-        { word: 'EIS',   emoji: '🍦', easy: true },
-        { word: 'BUS',   emoji: '🚌', easy: true },
-        { word: 'KUH',   emoji: '🐄', easy: true },
-        { word: 'WAL',   emoji: '🐳', easy: true },
-        { word: 'HUT',   emoji: '🎩', easy: true },
-        { word: 'BALL',  emoji: '⚽', easy: false },
-        { word: 'KITA',  emoji: '🏫', easy: false },
-        { word: 'HUND',  emoji: '🐶', easy: false },
-        { word: 'DINO',  emoji: '🦖', easy: false },
-        { word: 'AUTO',  emoji: '🚗', easy: false },
-        { word: 'BUCH',  emoji: '📖', easy: false },
-        { word: 'BURG',  emoji: '🏰', easy: false },
-        { word: 'BAUM',  emoji: '🌳', easy: false },
-        { word: 'BOOT',  emoji: '⛵', easy: false },
-        { word: 'MAUS',  emoji: '🐭', easy: false },
-        { word: 'LÖWE',  emoji: '🦁', easy: false, special: true },
-        { word: 'IGEL',  emoji: '🦔', easy: false },
-        { word: 'ENTE',  emoji: '🦆', easy: false },
-        { word: 'SAND',  emoji: '🏖️', easy: false },
-        { word: 'PARK',  emoji: '🛝', easy: false },
-        { word: 'BROT',  emoji: '🍞', easy: false },
-        { word: 'APFEL', emoji: '🍎', easy: false },
-        { word: 'KATZE', emoji: '🐱', easy: false },
-        { word: 'SONNE', emoji: '☀️', easy: false },
-        { word: 'BLUME', emoji: '🌸', easy: false },
-        { word: 'SPIEL', emoji: '🎲', easy: false },
-        { word: 'STERN', emoji: '⭐', easy: false },
-        { word: 'WOLKE', emoji: '☁️', easy: false },
-        { word: 'TIGER', emoji: '🐯', easy: false },
-        { word: 'KRONE', emoji: '👑', easy: false },
-        { word: 'FARBE', emoji: '🎨', easy: false },
-        { word: 'ÜBUNG', emoji: '🎨', easy: false, special: true },
-        { word: 'KÄFER', emoji: '🐞', easy: false, special: true },
-        { word: 'MÜTZE', emoji: '🧢', easy: false, special: true }
-      ]
-    };
-
-    const LETTER_BANK = {
-      tr: [
-        { ch: 'A', emoji: '🐝', word: 'Arı',     phonetic: 'A' },
-        { ch: 'E', emoji: '🍎', word: 'Elma',    phonetic: 'E' },
-        { ch: 'İ', emoji: '🐄', word: 'İnek',    phonetic: 'İ' },
-        { ch: 'O', emoji: '🚌', word: 'Otobüs',  phonetic: 'O' },
-        { ch: 'U', emoji: '✈️', word: 'Uçak',    phonetic: 'U' },
-        { ch: 'B', emoji: '🐟', word: 'Balık',   phonetic: 'Be' },
-        { ch: 'C', emoji: '🐥', word: 'Civciv',  phonetic: 'Ce' },
-        { ch: 'D', emoji: '🦖', word: 'Dinozor', phonetic: 'De' },
-        { ch: 'F', emoji: '🐘', word: 'Fil',     phonetic: 'Fe' },
-        { ch: 'G', emoji: '☀️', word: 'Güneş',   phonetic: 'Ge' },
-        { ch: 'H', emoji: '🥕', word: 'Havuç',   phonetic: 'He' },
-        { ch: 'K', emoji: '🐱', word: 'Kedi',    phonetic: 'Ke' },
-        { ch: 'L', emoji: '🍋', word: 'Limon',   phonetic: 'Le' },
-        { ch: 'M', emoji: '🍌', word: 'Muz',     phonetic: 'Me' },
-        { ch: 'P', emoji: '🐧', word: 'Penguen', phonetic: 'Pe' },
-        { ch: 'R', emoji: '🤖', word: 'Robot',   phonetic: 'Re' },
-        { ch: 'S', emoji: '🐌', word: 'Salyangoz', phonetic: 'Se' },
-        { ch: 'T', emoji: '🚂', word: 'Tren',    phonetic: 'Te' },
-        { ch: 'Y', emoji: '⭐', word: 'Yıldız',  phonetic: 'Ye' },
-        { ch: 'Z', emoji: '🦒', word: 'Zürafa',  phonetic: 'Ze' }
-      ],
-      de: [
-        { ch: 'A', emoji: '🍎', word: 'Apfel',   phonetic: 'A' },
-        { ch: 'E', emoji: '🐘', word: 'Elefant', phonetic: 'E' },
-        { ch: 'I', emoji: '🦔', word: 'Igel',    phonetic: 'I' },
-        { ch: 'O', emoji: '🐙', word: 'Oktopus', phonetic: 'O' },
-        { ch: 'U', emoji: '🚤', word: 'U-Boot',  phonetic: 'U' },
-        { ch: 'B', emoji: '🐝', word: 'Biene',   phonetic: 'Be' },
-        { ch: 'D', emoji: '🦖', word: 'Dino',    phonetic: 'De' },
-        { ch: 'F', emoji: '🐟', word: 'Fisch',   phonetic: 'Ef' },
-        { ch: 'G', emoji: '🦒', word: 'Giraffe', phonetic: 'Ge' },
-        { ch: 'H', emoji: '🐶', word: 'Hund',    phonetic: 'Ha' },
-        { ch: 'K', emoji: '🐱', word: 'Katze',   phonetic: 'Ka' },
-        { ch: 'L', emoji: '🦁', word: 'Löwe',    phonetic: 'El' },
-        { ch: 'M', emoji: '🐭', word: 'Maus',    phonetic: 'Em' },
-        { ch: 'P', emoji: '🐧', word: 'Pinguin', phonetic: 'Pe' },
-        { ch: 'R', emoji: '🤖', word: 'Roboter', phonetic: 'Er' },
-        { ch: 'S', emoji: '☀️', word: 'Sonne',   phonetic: 'Es' },
-        { ch: 'T', emoji: '🐯', word: 'Tiger',   phonetic: 'Te' },
-        { ch: 'V', emoji: '🐦', word: 'Vogel',   phonetic: 'Fau' },
-        { ch: 'W', emoji: '🐳', word: 'Wal',     phonetic: 'We' },
-        { ch: 'Z', emoji: '🚂', word: 'Zug',     phonetic: 'Zet' }
-      ]
-    };
-
-    const SPECIAL_LETTERS = {
-      tr: [
-        { ch: 'Ç', emoji: '🍓', word: 'Çilek',   phonetic: 'Çe' },
-        { ch: 'Ö', emoji: '🦆', word: 'Ördek',   phonetic: 'Ö' },
-        { ch: 'Ş', emoji: '☂️', word: 'Şemsiye', phonetic: 'Şe' },
-        { ch: 'Ü', emoji: '🍇', word: 'Üzüm',    phonetic: 'Ü' }
-      ],
-      de: [
-        { ch: 'Ä', emoji: '🍏', word: 'Äpfel',   phonetic: 'Ä' },
-        { ch: 'Ö', emoji: '🫗', word: 'Öl',      phonetic: 'Ö' },
-        { ch: 'Ü', emoji: '🎁', word: 'Überraschung', phonetic: 'Ü' }
-      ]
-    };
-
-    const FREE_TILES = {
-      tr: ['1','2','3','4','5','6','7','8','9','10','A','B','C','Ç','D','E','F','G','Ğ','H','I','İ','K','L','M','N','O','Ö','P','R','S','Ş','T','U','Ü','V','Y','Z'],
-      de: ['1','2','3','4','5','6','7','8','9','10','A','Ä','B','C','D','E','F','G','H','I','J','K','L','M','N','O','Ö','P','Q','R','S','ß','T','U','Ü','V','W','X','Y','Z']
-    };
-
-    const TRAINS = [
-      { id: 'red',     cost: 0,  body: '#ef4444', dark: '#b91c1c', roof: '#facc15', wheel: '#334155', tr: 'Kırmızı Ekspres', de: 'Roter Express' },
-      { id: 'blue',    cost: 4,  body: '#3b82f6', dark: '#1d4ed8', roof: '#38bdf8', wheel: '#1e293b', tr: 'Mavi Şimşek',     de: 'Blauer Blitz' },
-      { id: 'emerald', cost: 10, body: '#10b981', dark: '#047857', roof: '#fde047', wheel: '#064e3b', tr: 'Orman Treni',     de: 'Wald-Zug' },
-      { id: 'gold',    cost: 18, body: '#f59e0b', dark: '#b45309', roof: '#fef08a', wheel: '#78350f', tr: 'Altın Ekspres',   de: 'Gold-Express' }
-    ];
-
-    const BIOMES = [
-      {
-        name: 'sunny',
-        skyTop: '#38bdf8', skyBot: '#bae6fd',
-        hillFar: '#4ade80', hillNear: '#22c55e', ground: '#16a34a',
-        sunColor: '#fde047', isNight: false, rainbow: true, petals: false
-      },
-      {
-        name: 'blossom',
-        skyTop: '#60a5fa', skyBot: '#fce7f3',
-        hillFar: '#86efac', hillNear: '#34d399', ground: '#10b981',
-        sunColor: '#fef08a', isNight: false, rainbow: false, petals: true
-      },
-      {
-        name: 'sunset',
-        skyTop: '#7c3aed', skyBot: '#fb923c',
-        hillFar: '#c084fc', hillNear: '#f97316', ground: '#b45309',
-        sunColor: '#fde047', isNight: false, rainbow: false, petals: false
-      },
-      {
-        name: 'night',
-        skyTop: '#0f172a', skyBot: '#1e3a8a',
-        hillFar: '#1e293b', hillNear: '#0f766e', ground: '#064e3b',
-        sunColor: '#fef9c3', isNight: true, rainbow: false, petals: false
-      }
-    ];
-
-    // 20 Super-Simple, Child-Friendly Levels (2 quick tasks per level)
-    const LEVELS = [
-      { id: 1,  ico: '🌈', type: 'color_find',  choices: 2 },
-      { id: 2,  ico: '🔢', type: 'count',       min: 1, max: 3, choices: 2 },
-      { id: 3,  ico: '📖', type: 'word_train',  choices: 2, easy: true },
-      { id: 4,  ico: '🍓', type: 'color_obj',   choices: 2 },
-      { id: 5,  ico: '🔢', type: 'sequence',    min: 1, max: 5, choices: 3 },
-      { id: 6,  ico: '🌈', type: 'pattern',     choices: 3 },
-      { id: 7,  ico: '🧸', type: 'word_train',  choices: 3, maxLen: 4 },
-      { id: 8,  ico: '🔢', type: 'count',       min: 3, max: 5, choices: 3 },
-      { id: 9,  ico: '🎨', type: 'combo_num',   min: 1, max: 5, choices: 3 },
-      { id: 10, ico: '🏰', type: 'word_train',  choices: 3 },
-      { id: 11, ico: '🔢', type: 'sequence',    min: 3, max: 8, choices: 3 },
-      { id: 12, ico: '🌈', type: 'pattern',     choices: 3 },
-      { id: 13, ico: '🔢', type: 'count',       min: 5, max: 7, choices: 3 },
-      { id: 14, ico: '🎨', type: 'combo_let',   choices: 3 },
-      { id: 15, ico: '🐸', type: 'color_obj',   choices: 3 },
-      { id: 16, ico: '🔢', type: 'sequence',    min: 5, max: 10, choices: 3 },
-      { id: 17, ico: '🌸', type: 'word_train',  choices: 3, specialOnly: true },
-      { id: 18, ico: '🔢', type: 'count',       min: 7, max: 10, choices: 3 },
-      { id: 19, ico: '🎨', type: 'combo_num',   min: 4, max: 10, choices: 3 },
-      { id: 20, ico: '🏆', type: 'final_mix',   choices: 3 }
-    ];
-
+<!-- ... existing code ... -->
     const UI_TEXT = {
       tr: {
         advTitle: '20 Bölüm Macera',
@@ -1504,16 +11,16 @@
         garageTitle: 'Tren Garajı',
         selected: 'Seçili ✓',
         use: 'Seç',
-        winPraise: ['Harika!', 'Süpersin!', 'Aferin Makinist!', 'Çok Başarılı!'],
-        welcome: 'Merhaba makinist! Hadi trenle oynayalım!',
-        tunnelSay: 'Vuuu! Tünelden geçiyoruz!',
-        great: ['Harika!', 'Süper!', 'Bravo!', 'Aferin!', 'Yaşasın!'],
-        tryAgain: (picked) => `Bu ${picked}. Hadi bir daha bakalım!`,
-        freeClear: 'Vagonlar temizlendi!',
-        wordIntro: (word, first) => `${word}! Haydi trene ${word} yükleyelim! İlk harf: ${first}!`,
-        wordNext: (letter) => `Süper! Şimdi: ${letter}!`,
-        wordLast: (letter) => `Harika! Son harf: ${letter}!`,
-        wordRepeat: (word, letter) => `${word}! Sırada ${letter} harfi var!`,
+        winPraise: ['Harikasın!', 'Süpersin!', 'Aferin sana!', 'Yaşasın!'],
+        welcome: 'Hoş geldin! Haydi yola çıkalım!',
+        tunnelSay: 'Tünel zamanı!',
+        great: ['Harika!', 'Süper!', 'Bravo!', 'Aferin!', 'Çok güzel!'],
+        tryAgain: (picked) => `Bu ${picked}. Bir daha deneyelim!`,
+        freeClear: 'Vagonlar boşaldı!',
+        wordIntro: (word, first) => `${word}! İlk harf, ${first}!`,
+        wordNext: (letter) => `Harika! Şimdi, ${letter}!`,
+        wordLast: (letter) => `Süper! Son harf, ${letter}!`,
+        wordRepeat: (word, letter) => `${word}! ${letter} harfini bulalım!`,
         wordDone: (word, praise) => `${word}! ${praise}`
       },
       de: {
@@ -1527,84 +34,82 @@
         garageTitle: 'Lok-Garage',
         selected: 'Aktiv ✓',
         use: 'Wählen',
-        winPraise: ['Super!', 'Klasse!', 'Toll gemacht!', 'Bravo Lokführer!'],
-        welcome: 'Hallo Lokführer! Lass uns mit dem Zug spielen!',
-        tunnelSay: 'Tuuut! Wir fahren durch den Tunnel!',
+        winPraise: ['Super gemacht!', 'Klasse!', 'Toll!', 'Bravo!'],
+        welcome: 'Hallo! Los geht die Fahrt!',
+        tunnelSay: 'Ab in den Tunnel!',
         great: ['Super!', 'Klasse!', 'Bravo!', 'Toll!', 'Juhu!'],
         tryAgain: (picked) => `Das ist ${picked}. Versuch es nochmal!`,
-        freeClear: 'Alle Wagen abgekoppelt!',
-        wordIntro: (word, first) => `${word}! Lass uns ${word} auf den Zug laden! Erster Buchstabe: ${first}!`,
-        wordNext: (letter) => `Super! Jetzt: ${letter}!`,
-        wordLast: (letter) => `Klasse! Letzter Buchstabe: ${letter}!`,
-        wordRepeat: (word, letter) => `${word}! Jetzt kommt das ${letter}!`,
+        freeClear: 'Alle Wagen sind ab!',
+        wordIntro: (word, first) => `${word}! Erster Buchstabe, ${first}!`,
+        wordNext: (letter) => `Super! Jetzt, ${letter}!`,
+        wordLast: (letter) => `Klasse! Letzter Buchstabe, ${letter}!`,
+        wordRepeat: (word, letter) => `${word}! Wo ist das ${letter}?`,
         wordDone: (word, praise) => `${word}! ${praise}`
       }
     };
 
     // =========================================================================
     // 2. SAFE STORAGE & APPLICATION STATE
+// ... existing code ...
     // =========================================================================
-    const STORAGE_KEY = 'tren_ekspresi_v3_save';
-    function loadSave() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return {};
-    }
-    const saved = loadSave();
-
-    const state = {
-      lang: saved.lang === 'de' ? 'de' : 'tr',
-      mode: 'lang', // 'lang' | 'hub' | 'adventure' | 'colors' | 'numbers' | 'letters' | 'free'
-      stars: Number.isFinite(saved.stars) ? saved.stars : 0,
-      maxUnlockedLevel: Number.isFinite(saved.maxUnlockedLevel) ? Math.max(1, Math.min(20, saved.maxUnlockedLevel)) : 1,
-      levelStars: (saved.levelStars && typeof saved.levelStars === 'object') ? saved.levelStars : {},
-      currentLevel: 1,
-      trainId: TRAINS.some(t => t.id === saved.trainId) ? saved.trainId : 'red',
-      muted: false,
-      musicOn: true,
-      biomeIdx: 0,
-      qIndex: 0,
-      qPerLevel: 2,
-      wrongTries: 0,
-      busy: false,
-      currentTask: null,
-      recentWords: [],
-      freeSpeedIdx: 1, // 0: stop, 1: slow, 2: medium, 3: fast
-      freeWagons: [
-        { label: '1', colorObj: COLORS[0], hop: 0 },
-        { label: 'A', colorObj: COLORS[1], hop: 0 }
-      ]
-    };
-
-    function persistSave() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          lang: state.lang,
-          stars: state.stars,
-          maxUnlockedLevel: state.maxUnlockedLevel,
-          levelStars: state.levelStars,
-          trainId: state.trainId
-        }));
-      } catch (e) {}
-    }
-
-    // =========================================================================
-    // 3. CHILD-FRIENDLY WEB AUDIO ENGINE (XYLOPHONE, WHISTLE, CHUG, MUSIC BOX)
+    // 3. STUDIO-GRADE CHILD-FRIENDLY WEB AUDIO ENGINE
+    //    (Wooden Toy Instruments, Soft Room Reverb, Multi-Track Cartoon Theme,
+    //     Smooth Voice Ducking & Mastering Compressor)
     // =========================================================================
     class SoundEngine {
       constructor() {
         this.ctx = null;
         this.master = null;
+        this.compressor = null;
+        this.warmFilter = null;
+        this.sfxGain = null;
         this.musicGain = null;
+        this.reverbSend = null;
+        this.noiseBuffer = null;
+
+        // Lookahead cartoon theme song ("Jenerik") scheduler
         this.musicTimer = null;
-        this.musicStep = 0;
+        this.nextNoteTime = 0;
+        this.currentStep = 0; // 16th/8th groove steps (64-step 8-bar loop)
+        this.tempo = 114;     // Cheerful, bouncy kids' cartoon show tempo
         this.ducked = false;
+        this.unduckTimer = null;
+        this.chugStep = 0;
+
+        // Warm C-Major pentatonic marimba scale for taps & counting
         this.pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
-        this.melody = [
-          523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 0,
-          587.33, 659.25, 783.99, 587.33, 659.25, 523.25, 523.25, 0
+
+        // 8-bar playful Cartoon Train Theme ("Jenerik") — 64 eighth-note steps
+        // Chords: C | C | G | G | Am | F | G7 | C  (classic joyful storybook progression)
+        this.barChords = [
+          { bass: [130.81, 196.00], triad: [261.63, 329.63, 392.00] }, // C
+          { bass: [130.81, 196.00], triad: [261.63, 329.63, 440.00] }, // C6
+          { bass: [196.00, 146.83], triad: [293.66, 392.00, 493.88] }, // G
+          { bass: [196.00, 146.83], triad: [293.66, 349.23, 493.88] }, // G7
+          { bass: [220.00, 164.81], triad: [261.63, 329.63, 440.00] }, // Am
+          { bass: [174.61, 130.81], triad: [261.63, 349.23, 440.00] }, // F
+          { bass: [196.00, 146.83], triad: [293.66, 349.23, 493.88] }, // G7
+          { bass: [130.81, 196.00], triad: [261.63, 329.63, 392.00] }  // C
+        ];
+
+        // Catchy playful marimba/glockenspiel theme melody (0 = rest)
+        this.themeMelody = [
+          // Bar 1 (C): bouncy train call
+          523.25, 0, 659.25, 783.99, 880.00, 783.99, 659.25, 0,
+          // Bar 2 (C6): cheerful hop
+          523.25, 659.25, 783.99, 0, 1046.50, 0, 880.00, 0,
+          // Bar 3 (G): playful answer
+          783.99, 0, 659.25, 587.33, 659.25, 587.33, 493.88, 0,
+          // Bar 4 (G7): rolling turn
+          587.33, 659.25, 783.99, 659.25, 587.33, 0, 0, 0,
+          // Bar 5 (Am): warm storybook lift
+          880.00, 0, 783.99, 659.25, 523.25, 659.25, 880.00, 0,
+          // Bar 6 (F): joyful bounce
+          698.46, 0, 880.00, 1046.50, 880.00, 698.46, 659.25, 0,
+          // Bar 7 (G7): rising anticipation
+          587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 659.25,
+          // Bar 8 (C): cozy home landing!
+          523.25, 0, 783.99, 0, 1046.50, 0, 0, 0
         ];
       }
 
@@ -1614,13 +119,39 @@
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return;
             this.ctx = new AC();
+
+            // Mastering chain: Compressor -> Warm Lowpass -> Master Gain -> Output
+            this.compressor = this.ctx.createDynamicsCompressor();
+            this.compressor.threshold.value = -14;
+            this.compressor.knee.value = 18;
+            this.compressor.ratio.value = 4;
+            this.compressor.attack.value = 0.008;
+            this.compressor.release.value = 0.16;
+
+            this.warmFilter = this.ctx.createBiquadFilter();
+            this.warmFilter.type = 'lowpass';
+            this.warmFilter.frequency.value = 9500;
+            this.warmFilter.Q.value = 0.5;
+
             this.master = this.ctx.createGain();
-            this.master.gain.value = state.muted ? 0 : 0.72;
+            this.master.gain.value = state.muted ? 0 : 0.85;
+
+            this.compressor.connect(this.warmFilter);
+            this.warmFilter.connect(this.master);
             this.master.connect(this.ctx.destination);
 
+            // Dedicated SFX and Music sub-buses
+            this.sfxGain = this.ctx.createGain();
+            this.sfxGain.gain.value = 0.92;
+            this.sfxGain.connect(this.compressor);
+
             this.musicGain = this.ctx.createGain();
-            this.musicGain.gain.value = 0.085;
-            this.musicGain.connect(this.master);
+            this.musicGain.gain.value = 0.32;
+            this.musicGain.connect(this.compressor);
+
+            // Soft procedural cozy-room reverb for lush toy-instrument warmth
+            this.createSoftReverb();
+            this.createNoiseBuffer();
           }
           if (this.ctx.state === 'suspended') {
             this.ctx.resume().catch(() => {});
@@ -1631,11 +162,74 @@
         } catch (e) {}
       }
 
+      createSoftReverb() {
+        try {
+          const sr = this.ctx.sampleRate;
+          const length = Math.floor(sr * 0.65);
+          const ir = this.ctx.createBuffer(2, length, sr);
+          for (let ch = 0; ch < 2; ch++) {
+            const data = ir.getChannelData(ch);
+            for (let i = 0; i < length; i++) {
+              const decay = Math.pow(1 - i / length, 2.8);
+              data[i] = (Math.random() * 2 - 1) * decay * 0.45;
+            }
+          }
+          const convolver = this.ctx.createConvolver();
+          convolver.buffer = ir;
+          const revFilter = this.ctx.createBiquadFilter();
+          revFilter.type = 'lowpass';
+          revFilter.frequency.value = 3400;
+          const revReturn = this.ctx.createGain();
+          revReturn.gain.value = 0.28;
+
+          this.reverbSend = this.ctx.createGain();
+          this.reverbSend.gain.value = 1.0;
+          this.reverbSend.connect(convolver);
+          convolver.connect(revFilter);
+          revFilter.connect(revReturn);
+          revReturn.connect(this.compressor);
+        } catch (e) {
+          this.reverbSend = null;
+        }
+      }
+
+      createNoiseBuffer() {
+        try {
+          const sr = this.ctx.sampleRate;
+          const len = Math.floor(sr * 1.2);
+          const buf = this.ctx.createBuffer(1, len, sr);
+          const data = buf.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < len; i++) {
+            // Soft pink-ish filtered noise (much cozier than harsh white noise)
+            const white = Math.random() * 2 - 1;
+            last = (last + 0.08 * white) / 1.08;
+            data[i] = last * 3.0;
+          }
+          this.noiseBuffer = buf;
+        } catch (e) {}
+      }
+
+      pauseForBackground() {
+        try {
+          if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
+        } catch (e) {}
+      }
+
+      resumeFromBackground() {
+        try {
+          if (this.ctx && this.ctx.state === 'suspended' && state.mode !== 'lang') {
+            this.ctx.resume().catch(() => {});
+            this.nextNoteTime = this.ctx.currentTime + 0.08;
+          }
+        } catch (e) {}
+      }
+
       setMuted(m) {
         state.muted = m;
         try {
           if (this.master && this.ctx) {
-            this.master.gain.setTargetAtTime(m ? 0 : 0.72, this.ctx.currentTime, 0.03);
+            this.master.gain.setTargetAtTime(m ? 0 : 0.85, this.ctx.currentTime, 0.03);
           }
         } catch (e) {}
       }
@@ -1646,39 +240,209 @@
         else this.stopMusic();
       }
 
-      duckMusic(isTalking) {
+      // Smooth cinematic ducking: gently lowers cartoon theme when voice speaks
+      duckMusic(isTalking, safetyMs = 0) {
+        clearTimeout(this.unduckTimer);
         this.ducked = isTalking;
         try {
           if (this.musicGain && this.ctx) {
-            const target = isTalking ? 0.022 : 0.085;
-            this.musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.08);
+            const now = this.ctx.currentTime;
+            if (isTalking) {
+              this.musicGain.gain.cancelScheduledValues(now);
+              this.musicGain.gain.setTargetAtTime(0.055, now, 0.08);
+              if (safetyMs > 0) {
+                this.unduckTimer = setTimeout(() => this.duckMusic(false), safetyMs);
+              }
+            } else {
+              this.musicGain.gain.cancelScheduledValues(now);
+              this.musicGain.gain.setTargetAtTime(0.32, now, 0.32);
+            }
           }
         } catch (e) {}
       }
 
+      // ---- Acoustic Toy Instrument Voices ----
+      playMarimbaNote(freq, time, dur = 0.28, vol = 0.24, dest = null, sendRev = 0.35) {
+        if (!this.ctx || !freq) return;
+        try {
+          const target = dest || this.sfxGain;
+          const out = this.ctx.createGain();
+          out.gain.setValueAtTime(0.0001, time);
+          out.gain.linearRampToValueAtTime(vol, time + 0.008);
+          out.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+
+          // Fundamental warm body
+          const osc1 = this.ctx.createOscillator();
+          osc1.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, time);
+          osc1.connect(out);
+
+          // Woody 4th harmonic mallet attack (authentic marimba/xylophone knock)
+          const osc2 = this.ctx.createOscillator();
+          const g2 = this.ctx.createGain();
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(freq * 4, time);
+          g2.gain.setValueAtTime(vol * 0.24, time);
+          g2.gain.exponentialRampToValueAtTime(0.0005, time + 0.038);
+          osc2.connect(g2);
+          g2.connect(target);
+
+          out.connect(target);
+          if (this.reverbSend && sendRev > 0) {
+            const revTap = this.ctx.createGain();
+            revTap.gain.value = sendRev;
+            out.connect(revTap);
+            revTap.connect(this.reverbSend);
+          }
+
+          osc1.start(time);
+          osc1.stop(time + dur + 0.03);
+          osc2.start(time);
+          osc2.stop(time + 0.05);
+        } catch (e) {}
+      }
+
+      playPizzicatoBass(freq, time, vol = 0.26) {
+        if (!this.ctx || !freq) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const filt = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, time);
+          filt.type = 'lowpass';
+          filt.frequency.setValueAtTime(520, time);
+          filt.frequency.exponentialRampToValueAtTime(190, time + 0.22);
+
+          gain.gain.setValueAtTime(0.0001, time);
+          gain.gain.linearRampToValueAtTime(vol, time + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.26);
+
+          osc.connect(filt);
+          filt.connect(gain);
+          gain.connect(this.musicGain);
+          osc.start(time);
+          osc.stop(time + 0.28);
+        } catch (e) {}
+      }
+
+      playUkuleleChord(triad, time, vol = 0.085) {
+        if (!this.ctx || !triad) return;
+        triad.forEach((f, idx) => {
+          const tStrum = time + idx * 0.014;
+          try {
+            const osc = this.ctx.createOscillator();
+            const filt = this.ctx.createBiquadFilter();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, tStrum);
+            filt.type = 'lowpass';
+            filt.frequency.setValueAtTime(1900, tStrum);
+            filt.frequency.exponentialRampToValueAtTime(650, tStrum + 0.22);
+
+            gain.gain.setValueAtTime(0.0001, tStrum);
+            gain.gain.linearRampToValueAtTime(vol, tStrum + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0008, tStrum + 0.25);
+
+            osc.connect(filt);
+            filt.connect(gain);
+            gain.connect(this.musicGain);
+            osc.start(tStrum);
+            osc.stop(tStrum + 0.27);
+          } catch (e) {}
+        });
+      }
+
+      playSoftShaker(time, accent = false) {
+        if (!this.ctx || !this.noiseBuffer) return;
+        try {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const filt = this.ctx.createBiquadFilter();
+          filt.type = 'highpass';
+          filt.frequency.value = accent ? 4800 : 6200;
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.0001, time);
+          gain.gain.linearRampToValueAtTime(accent ? 0.055 : 0.028, time + 0.006);
+          gain.gain.exponentialRampToValueAtTime(0.0005, time + 0.045);
+
+          src.connect(filt);
+          filt.connect(gain);
+          gain.connect(this.musicGain);
+          src.start(time, Math.random() * 0.5, 0.055);
+        } catch (e) {}
+      }
+
+      playWoodblock(time, high = true) {
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          const base = high ? 840 : 640;
+          osc.frequency.setValueAtTime(base * 1.15, time);
+          osc.frequency.exponentialRampToValueAtTime(base, time + 0.025);
+          gain.gain.setValueAtTime(0.0001, time);
+          gain.gain.linearRampToValueAtTime(0.065, time + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.0005, time + 0.06);
+
+          osc.connect(gain);
+          gain.connect(this.musicGain);
+          osc.start(time);
+          osc.stop(time + 0.065);
+        } catch (e) {}
+      }
+
+      // ---- Multi-Track Cartoon Theme ("Jenerik") Lookahead Scheduler ----
+      scheduleMusicStep(step, time) {
+        const barIdx = Math.floor(step / 8) % this.barChords.length;
+        const beatInBar = step % 8; // 8 eighth-notes per bar
+        const chord = this.barChords[barIdx];
+
+        // 1. Bouncy Oom-Pah Upright Bass on beats 1 & 3 (steps 0 and 4)
+        if (beatInBar === 0) this.playPizzicatoBass(chord.bass[0], time, 0.28);
+        else if (beatInBar === 4) this.playPizzicatoBass(chord.bass[1], time, 0.24);
+
+        // 2. Sunny Ukulele / Toy Chord offbeat strums (steps 2 and 6)
+        if (beatInBar === 2 || beatInBar === 6) {
+          this.playUkuleleChord(chord.triad, time, 0.08);
+        }
+
+        // 3. Soft Train-Groove Brush Shaker & Woodblock
+        this.playSoftShaker(time, beatInBar % 2 === 0);
+        if (beatInBar === 2 || beatInBar === 6) {
+          this.playWoodblock(time, beatInBar === 6);
+        }
+
+        // 4. Playful Cartoon Marimba + Sparkle Glockenspiel Main Melody
+        const melFreq = this.themeMelody[step % this.themeMelody.length];
+        if (melFreq) {
+          this.playMarimbaNote(melFreq, time, 0.30, 0.145, this.musicGain, 0.18);
+          // Delicate glockenspiel shimmer on strong melody accents
+          if (beatInBar === 0 || beatInBar === 4) {
+            this.playMarimbaNote(melFreq * 2, time, 0.18, 0.032, this.musicGain, 0.25);
+          }
+        }
+      }
+
       startMusic() {
         if (this.musicTimer || !state.musicOn) return;
+        if (this.ctx) {
+          this.nextNoteTime = this.ctx.currentTime + 0.08;
+        }
+        const stepDur = 60 / this.tempo / 2; // eighth-note duration (~0.263s)
         this.musicTimer = setInterval(() => {
           if (!this.ctx || state.muted || !state.musicOn || state.mode === 'lang') return;
           if (this.ctx.state !== 'running') return;
-          const freq = this.melody[this.musicStep % this.melody.length];
-          this.musicStep++;
-          if (!freq) return;
-          try {
-            const now = this.ctx.currentTime;
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now);
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.linearRampToValueAtTime(0.32, now + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-            osc.connect(gain);
-            gain.connect(this.musicGain);
-            osc.start(now);
-            osc.stop(now + 0.4);
-          } catch (e) {}
-        }, 420);
+          if (this.nextNoteTime < this.ctx.currentTime - 0.5) {
+            this.nextNoteTime = this.ctx.currentTime + 0.05;
+          }
+          while (this.nextNoteTime < this.ctx.currentTime + 0.22) {
+            this.scheduleMusicStep(this.currentStep, this.nextNoteTime);
+            this.nextNoteTime += stepDur;
+            this.currentStep = (this.currentStep + 1) % 64;
+          }
+        }, 70);
       }
 
       stopMusic() {
@@ -1688,149 +452,276 @@
         }
       }
 
-      playTone(freq, dur = 0.2, type = 'triangle', vol = 0.25, delay = 0) {
-        if (!this.ctx || state.muted) return;
-        try {
-          const t0 = this.ctx.currentTime + delay;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, t0);
-          gain.gain.setValueAtTime(0.001, t0);
-          gain.gain.linearRampToValueAtTime(vol, t0 + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-          osc.connect(gain);
-          gain.connect(this.master);
-          osc.start(t0);
-          osc.stop(t0 + dur + 0.02);
-        } catch (e) {}
-      }
+      // ---- Rich Child-Friendly Sound Effects ----
 
-      // Warm cheerful 3-tone wooden toy train whistle ("Choo-Choo!")
+      // Authentic 4-Chamber Wooden Toy Train Whistle ("Choo-Choo!" like a real wooden Brio whistle)
       playWhistle(double = false) {
         if (!this.ctx || state.muted) return;
         const blow = (offset, length) => {
-          [523.25, 659.25, 783.99].forEach((f, idx) => {
-            try {
-              const t0 = this.ctx.currentTime + offset;
-              const osc = this.ctx.createOscillator();
-              const gain = this.ctx.createGain();
-              osc.type = idx === 0 ? 'triangle' : 'sine';
-              osc.frequency.setValueAtTime(f * 0.96, t0);
-              osc.frequency.linearRampToValueAtTime(f, t0 + 0.05);
-              osc.frequency.setValueAtTime(f, t0 + length - 0.05);
-              osc.frequency.linearRampToValueAtTime(f * 0.94, t0 + length);
-              gain.gain.setValueAtTime(0.001, t0);
-              gain.gain.linearRampToValueAtTime(0.14 / (idx + 1), t0 + 0.03);
-              gain.gain.exponentialRampToValueAtTime(0.001, t0 + length);
-              osc.connect(gain);
-              gain.connect(this.master);
-              osc.start(t0);
-              osc.stop(t0 + length + 0.03);
-            } catch (e) {}
-          });
-        };
-        blow(0, 0.24);
-        if (double) blow(0.30, 0.34);
-      }
+          const t0 = this.ctx.currentTime + offset;
+          // Warm wooden whistle chord (F5, A5, C6, D6)
+          const freqs = [698.46, 880.00, 1046.50, 1174.66];
+          const masterW = this.ctx.createGain();
+          masterW.gain.setValueAtTime(0.0001, t0);
+          masterW.gain.linearRampToValueAtTime(0.26, t0 + 0.045);
+          masterW.gain.setValueAtTime(0.24, t0 + length - 0.06);
+          masterW.gain.exponentialRampToValueAtTime(0.0008, t0 + length + 0.06);
 
-      // Soft wooden railway chug-chug sound
-      playChug(accent = false) {
-        if (!this.ctx || state.muted) return;
-        try {
-          const now = this.ctx.currentTime;
-          const bufLen = Math.floor(this.ctx.sampleRate * 0.055);
-          const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
-          const data = buf.getChannelData(0);
-          for (let i = 0; i < bufLen; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.4));
+          // Warm wooden chamber resonance filter
+          const filt = this.ctx.createBiquadFilter();
+          filt.type = 'lowpass';
+          filt.frequency.setValueAtTime(2400, t0);
+          filt.Q.value = 1.2;
+
+          masterW.connect(filt);
+          filt.connect(this.sfxGain);
+          if (this.reverbSend) {
+            const revTap = this.ctx.createGain();
+            revTap.gain.value = 0.45;
+            filt.connect(revTap);
+            revTap.connect(this.reverbSend);
           }
-          const src = this.ctx.createBufferSource();
-          src.buffer = buf;
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.frequency.value = accent ? 950 : 720;
-          filter.Q.value = 1.6;
-          const gain = this.ctx.createGain();
-          gain.gain.value = accent ? 0.095 : 0.06;
-          src.connect(filter);
-          filter.connect(gain);
-          gain.connect(this.master);
-          src.start(now);
+
+          // Gentle natural breath vibrato
+          const vib = this.ctx.createOscillator();
+          const vibGain = this.ctx.createGain();
+          vib.frequency.value = 5.4;
+          vibGain.gain.value = 4.5;
+          vib.connect(vibGain);
+          vib.start(t0);
+          vib.stop(t0 + length + 0.08);
+
+          freqs.forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+            // Cute airy scoop up at start and gentle fall at end
+            osc.frequency.setValueAtTime(f * 0.94, t0);
+            osc.frequency.exponentialRampToValueAtTime(f, t0 + 0.055);
+            osc.frequency.setValueAtTime(f, t0 + length - 0.05);
+            osc.frequency.exponentialRampToValueAtTime(f * 0.96, t0 + length + 0.04);
+            vibGain.connect(osc.frequency);
+            g.gain.value = idx === 0 ? 0.36 : (idx === 1 ? 0.28 : 0.18);
+            osc.connect(g);
+            g.connect(masterW);
+            osc.start(t0);
+            osc.stop(t0 + length + 0.08);
+          });
+
+          // Soft wooden pipe air chiff at attack
+          if (this.noiseBuffer) {
+            const air = this.ctx.createBufferSource();
+            air.buffer = this.noiseBuffer;
+            const airFilt = this.ctx.createBiquadFilter();
+            airFilt.type = 'bandpass';
+            airFilt.frequency.value = 1800;
+            airFilt.Q.value = 2.0;
+            const airGain = this.ctx.createGain();
+            airGain.gain.setValueAtTime(0.0001, t0);
+            airGain.gain.linearRampToValueAtTime(0.09, t0 + 0.02);
+            airGain.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.12);
+            air.connect(airFilt);
+            airFilt.connect(airGain);
+            airGain.connect(this.sfxGain);
+            air.start(t0, Math.random() * 0.3, 0.14);
+          }
+        };
+        try {
+          blow(0, 0.26);
+          if (double) blow(0.32, 0.38);
         } catch (e) {}
       }
 
-      // Bright xylophone pop for tapping/counting
+      // Cozy Rhythmic Steam Chug + Soft Wooden Rail Clack ("chuf-chuf-tık-tak")
+      playChug(accent = false) {
+        if (!this.ctx || state.muted || !this.noiseBuffer) return;
+        try {
+          const now = this.ctx.currentTime;
+          const step = this.chugStep++ % 4;
+          const isStrong = step === 0 || accent;
+
+          // Warm muffled steam puff
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const filt = this.ctx.createBiquadFilter();
+          filt.type = 'bandpass';
+          filt.frequency.value = isStrong ? 540 : 420;
+          filt.Q.value = 1.1;
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(isStrong ? 0.11 : 0.065, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
+
+          src.connect(filt);
+          filt.connect(gain);
+          gain.connect(this.sfxGain);
+          src.start(now, Math.random() * 0.5, 0.11);
+
+          // Gentle wooden railway track click on beats 1 & 3
+          if (step === 0 || step === 2) {
+            const click = this.ctx.createOscillator();
+            const cg = this.ctx.createGain();
+            click.type = 'triangle';
+            click.frequency.setValueAtTime(step === 0 ? 190 : 155, now);
+            click.frequency.exponentialRampToValueAtTime(85, now + 0.035);
+            cg.gain.setValueAtTime(0.055, now);
+            cg.gain.exponentialRampToValueAtTime(0.0008, now + 0.04);
+            click.connect(cg);
+            cg.connect(this.sfxGain);
+            click.start(now);
+            click.stop(now + 0.045);
+          }
+        } catch (e) {}
+      }
+
+      // Warm Wooden Marimba Pop for Buttons & Counting
       playPop(step = 0) {
+        if (!this.ctx || state.muted) return;
         const freq = this.pentatonic[Math.abs(step) % this.pentatonic.length];
-        this.playTone(freq, 0.22, 'sine', 0.28, 0);
-        this.playTone(freq * 2, 0.12, 'triangle', 0.08, 0);
+        this.playMarimbaNote(freq, this.ctx.currentTime, 0.28, 0.30, this.sfxGain, 0.36);
       }
 
-      // Magnetic wagon click + sparkle
+      // Cute Cartoon Water-Bubble Bloop for Clouds & Balloons
+      playBubble(pitchOffset = 0) {
+        if (!this.ctx || state.muted) return;
+        try {
+          const now = this.ctx.currentTime;
+          const base = 360 + pitchOffset * 55;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(base, now);
+          osc.frequency.exponentialRampToValueAtTime(base * 2.15, now + 0.11);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.24, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+          osc.connect(gain);
+          gain.connect(this.sfxGain);
+          if (this.reverbSend) gain.connect(this.reverbSend);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } catch (e) {}
+      }
+
+      // Satisfying Magnetic Wooden Click + Sparkling Chime
       playAttach() {
-        this.playTone(392, 0.08, 'triangle', 0.25, 0);
-        this.playTone(587.33, 0.14, 'sine', 0.25, 0.05);
-        this.playTone(880, 0.22, 'sine', 0.22, 0.1);
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        // Cozy wooden magnetic snap
+        this.playMarimbaNote(392.00, now, 0.12, 0.26, this.sfxGain, 0.2);
+        this.playMarimbaNote(587.33, now + 0.045, 0.18, 0.26, this.sfxGain, 0.35);
+        this.playMarimbaNote(783.99, now + 0.095, 0.26, 0.26, this.sfxGain, 0.45);
       }
 
-      // Silly cartoon spring boing (friendly, never scary!)
+      // Funny Soft Cartoon Rubber Boing (playful & warm, never harsh)
       playBoing() {
         if (!this.ctx || state.muted) return;
         try {
           const now = this.ctx.currentTime;
           const osc = this.ctx.createOscillator();
+          const lfo = this.ctx.createOscillator();
+          const lfoGain = this.ctx.createGain();
           const gain = this.ctx.createGain();
+
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(240, now);
-          osc.frequency.linearRampToValueAtTime(360, now + 0.08);
-          osc.frequency.linearRampToValueAtTime(190, now + 0.18);
-          osc.frequency.linearRampToValueAtTime(300, now + 0.28);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(0.24, now + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.frequency.setValueAtTime(195, now);
+          osc.frequency.exponentialRampToValueAtTime(325, now + 0.10);
+          osc.frequency.exponentialRampToValueAtTime(230, now + 0.32);
+
+          lfo.frequency.value = 18;
+          lfoGain.gain.setValueAtTime(28, now);
+          lfoGain.gain.exponentialRampToValueAtTime(2, now + 0.32);
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.24, now + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
+
           osc.connect(gain);
-          gain.connect(this.master);
+          gain.connect(this.sfxGain);
           osc.start(now);
-          osc.stop(now + 0.34);
+          lfo.start(now);
+          osc.stop(now + 0.36);
+          lfo.stop(now + 0.36);
         } catch (e) {}
       }
 
-      // Magical star chime arpeggio
+      // Magical Harp & Glockenspiel Success Sweep
       playSuccess() {
-        [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => {
-          this.playTone(f, 0.28, 'sine', 0.24, i * 0.07);
-          this.playTone(f * 1.5, 0.14, 'triangle', 0.06, i * 0.07);
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+        notes.forEach((f, i) => {
+          this.playMarimbaNote(f, now + i * 0.062, 0.42, 0.21, this.sfxGain, 0.55);
         });
       }
 
-      // Level complete celebration fanfare
+      // Big Joyful Cartoon Episode Complete Fanfare
       playFanfare() {
-        const notes = [
-          [523.25, 0.00, 0.16], [659.25, 0.14, 0.16], [783.99, 0.28, 0.16],
-          [1046.5, 0.44, 0.40], [880.00, 0.62, 0.16], [1046.5, 0.78, 0.50]
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        const seq = [
+          [523.25, 0.00, 0.20], [659.25, 0.13, 0.20], [783.99, 0.26, 0.20],
+          [1046.50, 0.40, 0.45], [880.00, 0.62, 0.20], [1046.50, 0.78, 0.65]
         ];
-        notes.forEach(([f, d, len]) => {
-          this.playTone(f, len, 'triangle', 0.26, d);
-          this.playTone(f * 2, len * 0.6, 'sine', 0.08, d);
+        seq.forEach(([f, d, len]) => {
+          this.playMarimbaNote(f, now + d, len, 0.24, this.sfxGain, 0.5);
+          this.playMarimbaNote(f * 0.5, now + d, len * 0.9, 0.14, this.sfxGain, 0.3);
+        });
+        // Sparkling final C-major fairy chord
+        [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => {
+          this.playMarimbaNote(f, now + 0.78 + i * 0.03, 0.75, 0.14, this.sfxGain, 0.65);
         });
       }
 
-      // Magic sparkle for sun/balloons
+      // Cozy Mountain Tunnel Whoosh
+      playTunnelWhoosh() {
+        if (!this.ctx || state.muted || !this.noiseBuffer) return;
+        try {
+          const now = this.ctx.currentTime;
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const filt = this.ctx.createBiquadFilter();
+          filt.type = 'bandpass';
+          filt.frequency.setValueAtTime(240, now);
+          filt.frequency.exponentialRampToValueAtTime(780, now + 0.45);
+          filt.frequency.exponentialRampToValueAtTime(220, now + 1.0);
+          filt.Q.value = 1.8;
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.18, now + 0.38);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.05);
+
+          src.connect(filt);
+          filt.connect(gain);
+          gain.connect(this.sfxGain);
+          if (this.reverbSend) gain.connect(this.reverbSend);
+          src.start(now, 0, 1.1);
+        } catch (e) {}
+      }
+
+      // Fairy Dust Sparkle for Smiling Sun / Moon
       playSparkle() {
-        [987.77, 1174.66, 1567.98].forEach((f, i) => this.playTone(f, 0.16, 'sine', 0.16, i * 0.05));
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        [1046.50, 1318.51, 1567.98, 2093.00].forEach((f, i) => {
+          this.playMarimbaNote(f, now + i * 0.055, 0.28, 0.16, this.sfxGain, 0.6);
+        });
       }
     }
 
     const sound = new SoundEngine();
 
     // =========================================================================
-    // 4. BILINGUAL SPEECH ENGINE (TURKISH & GERMAN WEB SPEECH API)
+    // 4. NATURAL BILINGUAL VOICE ENGINE (SCORED WARM VOICES + SMOOTH DUCKING)
     // =========================================================================
     class VoiceEngine {
       constructor() {
         this.voices = [];
         this.speakTimer = null;
+        this.activeUtterance = null;
         this.loadVoices();
         try {
           if (window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {
@@ -1847,17 +738,36 @@
         } catch (e) {}
       }
 
+      // Smart voice ranking: prefers Natural/Neural/Enhanced/Siri/Google female voices
+      // and avoids robotic/compact/espeak engines
       pickVoice(langCode) {
         if (!this.voices.length) this.loadVoices();
         const prefix = langCode === 'de' ? 'de' : 'tr';
-        const exact = this.voices.filter(v => (v.lang || '').toLowerCase().startsWith(prefix));
-        if (!exact.length) return null;
-        // Prefer Google / Apple / natural voices
-        return exact.find(v => /google|yelda|anna|petra|siri|natural/i.test(v.name)) || exact[0];
+        const candidates = this.voices.filter(v => (v.lang || '').toLowerCase().startsWith(prefix));
+        if (!candidates.length) return null;
+
+        const scoreVoice = (v) => {
+          const name = `${v.name || ''} ${v.voiceURI || ''}`.toLowerCase();
+          let score = 0;
+          if (/natural|neural|online|enhanced|premium|wavenet|studio/.test(name)) score += 60;
+          if (/siri/.test(name)) score += 45;
+          if (/google/.test(name)) score += 35;
+          // Warm storyteller female voices on iOS / macOS / Windows / Android
+          if (prefix === 'tr' && /yelda|emel|filiz|seda|aleyna/.test(name)) score += 30;
+          if (prefix === 'de' && /anna|petra|helena|katja|amala|vicki|marlene|hedda/.test(name)) score += 30;
+          if (v.localService === false) score += 10; // cloud voices are usually smoother
+          if (/compact|espeak|festival|eloquence|reed|shelley|sandy|grandpa|grandma/.test(name)) score -= 50;
+          if (prefix === 'de' && (v.lang || '').toLowerCase() === 'de-de') score += 8;
+          if (prefix === 'tr' && (v.lang || '').toLowerCase() === 'tr-tr') score += 8;
+          return score;
+        };
+
+        return candidates.slice().sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
       }
 
       cancel() {
         clearTimeout(this.speakTimer);
+        this.activeUtterance = null;
         try {
           if (window.speechSynthesis) window.speechSynthesis.cancel();
         } catch (e) {}
@@ -1869,287 +779,50 @@
         clearTimeout(this.speakTimer);
         try { window.speechSynthesis.cancel(); } catch (e) {}
 
+        // Estimate safe maximum speech duration in case mobile browser skips onend
+        const estimatedMs = Math.max(1800, Math.min(6500, text.length * 105 + 900));
+
         const run = () => {
           try {
             const u = new SpeechSynthesisUtterance(text);
+            this.activeUtterance = u;
             u.lang = state.lang === 'de' ? 'de-DE' : 'tr-TR';
             const v = this.pickVoice(state.lang);
             if (v) u.voice = v;
-            // Warm, cheerful, slightly slower pace for a 5-year-old
-            u.rate = state.lang === 'de' ? 0.92 : 0.95;
-            u.pitch = 1.16;
+
+            // Keep pitch natural (avoid metallic chipmunk distortion!) & warm pace
+            u.rate = state.lang === 'de' ? 0.94 : 0.95;
+            u.pitch = 1.03;
             u.volume = 1.0;
-            u.onstart = () => sound.duckMusic(true);
-            u.onend = () => sound.duckMusic(false);
-            u.onerror = () => sound.duckMusic(false);
+
+            // Duck theme song smoothly just as speech starts
+            sound.duckMusic(true, estimatedMs);
+            u.onstart = () => sound.duckMusic(true, estimatedMs);
+            u.onend = () => {
+              if (this.activeUtterance === u) {
+                this.activeUtterance = null;
+                sound.duckMusic(false);
+              }
+            };
+            u.onerror = () => {
+              if (this.activeUtterance === u) {
+                this.activeUtterance = null;
+                sound.duckMusic(false);
+              }
+            };
             window.speechSynthesis.speak(u);
           } catch (e) {
             sound.duckMusic(false);
           }
         };
 
-        // Tiny delay avoids Chrome Android speech-cancel drop bug
         if (immediate) run();
-        else this.speakTimer = setTimeout(run, 45);
+        else this.speakTimer = setTimeout(run, 55);
       }
     }
 
     const voice = new VoiceEngine();
-
-    // =========================================================================
-    // 5. DOM REFERENCES
-    // =========================================================================
-    const el = {
-      canvas: document.getElementById('worldCanvas'),
-      topBar: document.getElementById('topBar'),
-      btnHome: document.getElementById('btnHome'),
-      starCount: document.getElementById('starCount'),
-      btnLevelPill: document.getElementById('btnLevelPill'),
-      levelPillText: document.getElementById('levelPillText'),
-      btnGarage: document.getElementById('btnGarage'),
-      btnFullscreen: document.getElementById('btnFullscreen'),
-      btnLangFullscreen: document.getElementById('btnLangFullscreen'),
-      iconFsEnter: document.getElementById('iconFsEnter'),
-      iconFsExit: document.getElementById('iconFsExit'),
-      btnMusic: document.getElementById('btnMusic'),
-      btnMute: document.getElementById('btnMute'),
-      btnLangSwitch: document.getElementById('btnLangSwitch'),
-
-      screenLang: document.getElementById('screenLang'),
-      chooseTR: document.getElementById('chooseTR'),
-      chooseDE: document.getElementById('chooseDE'),
-
-      screenHub: document.getElementById('screenHub'),
-      btnModeAdventure: document.getElementById('btnModeAdventure'),
-      btnModeColors: document.getElementById('btnModeColors'),
-      btnModeNumbers: document.getElementById('btnModeNumbers'),
-      btnModeLetters: document.getElementById('btnModeLetters'),
-      btnModeFree: document.getElementById('btnModeFree'),
-      lblAdvTitle: document.getElementById('lblAdvTitle'),
-      lblAdvBadge: document.getElementById('lblAdvBadge'),
-      lblColors: document.getElementById('lblColors'),
-      lblNumbers: document.getElementById('lblNumbers'),
-      lblLetters: document.getElementById('lblLetters'),
-      lblFree: document.getElementById('lblFree'),
-
-      taskStage: document.getElementById('taskStage'),
-      btnRepeatPrompt: document.getElementById('btnRepeatPrompt'),
-      promptVisual: document.getElementById('promptVisual'),
-      progressDots: document.getElementById('progressDots'),
-
-      bottomDock: document.getElementById('bottomDock'),
-      answerRow: document.getElementById('answerRow'),
-      freeDock: document.getElementById('freeDock'),
-      freeTileTray: document.getElementById('freeTileTray'),
-      btnFreeWhistle: document.getElementById('btnFreeWhistle'),
-      btnFreeSpeed: document.getElementById('btnFreeSpeed'),
-      btnFreeTunnel: document.getElementById('btnFreeTunnel'),
-      btnFreeRead: document.getElementById('btnFreeRead'),
-      btnFreeClear: document.getElementById('btnFreeClear'),
-
-      modalLevels: document.getElementById('modalLevels'),
-      lblLevelsTitle: document.getElementById('lblLevelsTitle'),
-      btnCloseLevels: document.getElementById('btnCloseLevels'),
-      levelsGrid: document.getElementById('levelsGrid'),
-
-      modalGarage: document.getElementById('modalGarage'),
-      lblGarageTitle: document.getElementById('lblGarageTitle'),
-      btnCloseGarage: document.getElementById('btnCloseGarage'),
-      garageGrid: document.getElementById('garageGrid'),
-
-      modalWin: document.getElementById('modalWin'),
-      winStars: document.getElementById('winStars'),
-      winTitle: document.getElementById('winTitle'),
-      winBadge: document.getElementById('winBadge'),
-      btnWinMap: document.getElementById('btnWinMap'),
-      btnWinNext: document.getElementById('btnWinNext'),
-
-      toastBox: document.getElementById('toastBox')
-    };
-
-    const ctx = el.canvas.getContext('2d');
-
-    // =========================================================================
-    // 6. WORLD CANVAS ENGINE (PARALLAX, REAL DEPTH TUNNEL, RIVER BRIDGE, TRAIN)
-    // =========================================================================
-    const world = {
-      w: window.innerWidth || 390,
-      h: window.innerHeight || 740,
-      dpr: 1,
-      scroll: 0,
-      speed: 1.5,
-      targetSpeed: 1.5,
-      wheelAngle: 0,
-      lastChugAngle: 0,
-      trainHopY: 0,
-      trainHopVel: 0,
-      taskWagons: [],
-      dropSlotRect: null,
-      freeWagonRects: [],
-      flyingWagon: null,
-      slotHighlight: false,
-
-      // Real Depth Mountain Tunnel State
-      tunnelActive: false,
-      tunnelProgress: 0, // 0 -> 1
-      tunnelSwapped: false,
-      tunnelCallback: null,
-
-      // Ambient Interactive Entities
-      clouds: [],
-      balloons: [],
-      butterflies: [],
-      starsSky: [],
-      particles: [],
-      steam: [],
-      fireflies: [],
-      petals: [],
-      sunPulse: 0
-    };
-
-    function initWorldEntities() {
-      world.clouds = Array.from({ length: 6 }, (_, i) => ({
-        x: i * 190 + Math.random() * 80,
-        y: 55 + Math.random() * 110,
-        s: 0.7 + Math.random() * 0.55,
-        spd: 0.18 + Math.random() * 0.22,
-        puff: 0
-      }));
-      world.balloons = [
-        { x: 140, y: 155, vy: 0, color: '#f43f5e', stripe: '#fde047', phase: 0 },
-        { x: 460, y: 120, vy: 0, color: '#3b82f6', stripe: '#f8fafc', phase: 2.1 },
-        { x: 780, y: 170, vy: 0, color: '#a855f7', stripe: '#4ade80', phase: 4.0 }
-      ];
-      world.butterflies = Array.from({ length: 5 }, () => ({
-        x: Math.random() * 700,
-        y: 220 + Math.random() * 140,
-        color: ['#f472b6', '#facc15', '#38bdf8', '#c084fc'][Math.floor(Math.random() * 4)],
-        phase: Math.random() * Math.PI * 2
-      }));
-      world.starsSky = Array.from({ length: 42 }, () => ({
-        x: Math.random(),
-        y: Math.random() * 0.58,
-        r: 1.2 + Math.random() * 2.2,
-        tw: Math.random() * Math.PI * 2
-      }));
-      world.fireflies = Array.from({ length: 14 }, () => ({
-        x: Math.random(),
-        y: 0.45 + Math.random() * 0.42,
-        phase: Math.random() * Math.PI * 2
-      }));
-      world.petals = Array.from({ length: 18 }, () => ({
-        x: Math.random() * 800,
-        y: Math.random() * 500,
-        r: 4 + Math.random() * 4,
-        phase: Math.random() * Math.PI * 2
-      }));
-    }
-    initWorldEntities();
-
-    function resizeCanvas() {
-      const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
-      const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-      world.w = Math.max(1, Math.round(vw || 390));
-      world.h = Math.max(1, Math.round(vh || 740));
-      world.dpr = Math.min(window.devicePixelRatio || 1, 2);
-      el.canvas.width = Math.max(1, Math.floor(world.w * world.dpr));
-      el.canvas.height = Math.max(1, Math.floor(world.h * world.dpr));
-      ctx.setTransform(world.dpr, 0, 0, world.dpr, 0, 0);
-    }
-
-    window.addEventListener('resize', resizeCanvas);
-    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', resizeCanvas);
-    }
-    resizeCanvas();
-
-    function spawnSteam(x, y, big = false) {
-      const count = big ? 6 : 1;
-      for (let i = 0; i < count; i++) {
-        world.steam.push({
-          x: x + (Math.random() - 0.5) * 8,
-          y: y + (Math.random() - 0.5) * 6,
-          vx: -1.0 - Math.random() * 1.1,
-          vy: -1.1 - Math.random() * (big ? 1.8 : 0.9),
-          r: big ? 11 + Math.random() * 7 : 7 + Math.random() * 4,
-          alpha: 0.88
-        });
-      }
-    }
-
-    function spawnConfetti(x, y, count = 34) {
-      const palette = ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#ec4899', '#a855f7', '#ffffff'];
-      for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 2.5 + Math.random() * 6.5;
-        world.particles.push({
-          x, y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 3.2,
-          size: 5 + Math.random() * 6,
-          color: palette[i % palette.length],
-          rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 0.25,
-          life: 1.0,
-          star: i % 3 === 0
-        });
-      }
-    }
-
-    function getActiveWagons() {
-      if (['adventure', 'colors', 'numbers', 'letters'].includes(state.mode)) {
-        return world.taskWagons;
-      }
-      if (state.mode === 'free') {
-        return state.freeWagons;
-      }
-      return [
-        { label: '1', colorObj: COLORS[0], hop: 0 },
-        { label: 'A', colorObj: COLORS[1], hop: 0 },
-        { label: '★', colorObj: COLORS[2], hop: 0 }
-      ];
-    }
-
-    function getRailY() {
-      const isShort = world.h <= 500;
-      if (!el.bottomDock.classList.contains('hidden')) {
-        const dockH = el.bottomDock.getBoundingClientRect().height;
-        if (dockH > 30) {
-          return Math.max(world.h * 0.52, world.h - dockH - (isShort ? 12 : 20));
-        }
-      }
-      if (state.mode === 'free') return world.h - (isShort ? 126 : 162);
-      if (['adventure', 'colors', 'numbers', 'letters'].includes(state.mode)) {
-        return world.h - (isShort ? 92 : 136);
-      }
-      return world.h - (isShort ? 40 : 58);
-    }
-
-    function getTrainMetrics(wagonCount) {
-      const railY = getRailY();
-      const wagonW = 86;
-      const wagonH = 68;
-      const gap = 14;
-      const locoW = 132;
-      const totalW = locoW + wagonCount * (wagonW + gap);
-      const availW = Math.max(220, world.w - 28);
-      const heightCap = world.h <= 500 ? 0.72 : (world.w < 420 ? 0.90 : 1.0);
-      const widthCap = Math.min(1.0, availW / totalW);
-      const scale = Math.max(0.45, Math.min(heightCap, widthCap));
-      const scaledTotal = totalW * scale;
-      const startX = (world.w - scaledTotal) / 2;
-      const locoX = startX + wagonCount * (wagonW + gap) * scale;
-      return { scale, railY, locoX, locoW, wagonW, wagonH, gap };
-    }
-
-    function hopTrain(blowWhistle = true) {
-      world.trainHopVel = -8.8;
-      if (blowWhistle) sound.playWhistle(false);
-      const m = getTrainMetrics(getActiveWagons().length);
-      spawnSteam(m.locoX + 86 * m.scale, m.railY - 94 * m.scale, true);
-    }
-
+// ... existing code ...
     function triggerTunnel(onComplete = null, speakLine = true) {
       if (world.tunnelActive) return;
       world.tunnelActive = true;
@@ -2158,874 +831,15 @@
       world.tunnelCallback = onComplete;
       world.targetSpeed = 6.2;
       sound.playWhistle(true);
+      sound.playTunnelWhoosh();
       if (speakLine) voice.speak(UI_TEXT[state.lang].tunnelSay);
     }
-
-    // ---- Drawing Helpers ----
-    function drawRoundRect(x, y, w, h, r) {
-      const rr = Math.max(0, Math.min(r, w / 2, h / 2));
-      ctx.beginPath();
-      ctx.moveTo(x + rr, y);
-      ctx.arcTo(x + w, y, x + w, y + h, rr);
-      ctx.arcTo(x + w, y + h, x, y + h, rr);
-      ctx.arcTo(x, y + h, x, y, rr);
-      ctx.arcTo(x, y, x + w, y, rr);
-      ctx.closePath();
-    }
-
-    function drawStarShape(cx, cy, spikes, outerR, innerR) {
-      let rot = (Math.PI / 2) * 3;
-      const step = Math.PI / spikes;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - outerR);
-      for (let i = 0; i < spikes; i++) {
-        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
-        rot += step;
-        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
-        rot += step;
-      }
-      ctx.closePath();
-    }
-
-    function drawSky(biome, t) {
-      const grad = ctx.createLinearGradient(0, 0, 0, world.h);
-      grad.addColorStop(0, biome.skyTop);
-      grad.addColorStop(1, biome.skyBot);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, world.w, world.h);
-
-      // Night Stars
-      if (biome.isNight) {
-        for (const s of world.starsSky) {
-          const alpha = 0.45 + 0.55 * Math.sin(t * 0.003 + s.tw);
-          ctx.fillStyle = `rgba(255,255,240,${alpha.toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(s.x * world.w, s.y * world.h, Math.max(0.8, s.r), 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // Rainbow in Sunny Biome (safe positive radius guard!)
-      if (biome.rainbow) {
-        const rbColors = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7'];
-        const cx = world.w * 0.5;
-        const cy = getRailY() + 18;
-        const baseR = Math.min(world.w * 0.48, world.h * 0.54);
-        ctx.save();
-        ctx.globalAlpha = 0.22;
-        ctx.lineWidth = Math.max(5, Math.min(11, world.w * 0.018));
-        rbColors.forEach((col, idx) => {
-          const r = baseR - idx * ctx.lineWidth;
-          if (r > 6) {
-            ctx.strokeStyle = col;
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, Math.PI, Math.PI * 2);
-            ctx.stroke();
-          }
-        });
-        ctx.restore();
-      }
-
-      // Smiling Sun or Moon
-      const sx = world.w - Math.min(82, world.w * 0.16);
-      const sy = Math.max(76, world.h * 0.14);
-      const pulse = 1 + Math.sin(t * 0.003) * 0.04 + world.sunPulse * 0.25;
-      const sunR = Math.max(18, Math.min(34, world.w * 0.075)) * pulse;
-      if (world.sunPulse > 0) world.sunPulse = Math.max(0, world.sunPulse - 0.04);
-
-      ctx.save();
-      ctx.translate(sx, sy);
-      // Glow halo
-      ctx.fillStyle = biome.isNight ? 'rgba(254,249,195,0.18)' : 'rgba(253,224,71,0.28)';
-      ctx.beginPath();
-      ctx.arc(0, 0, sunR * 1.48, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Sun rays
-      if (!biome.isNight) {
-        ctx.strokeStyle = 'rgba(254,240,138,0.85)';
-        ctx.lineWidth = 4;
-        ctx.lineCap = 'round';
-        for (let i = 0; i < 8; i++) {
-          const a = (i * Math.PI) / 4 + t * 0.0005;
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(a) * (sunR + 5), Math.sin(a) * (sunR + 5));
-          ctx.lineTo(Math.cos(a) * (sunR + 13), Math.sin(a) * (sunR + 13));
-          ctx.stroke();
-        }
-      }
-
-      ctx.fillStyle = biome.sunColor;
-      ctx.beginPath();
-      ctx.arc(0, 0, sunR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Cute smiling face on sun/moon
-      ctx.fillStyle = '#92400e';
-      ctx.beginPath();
-      ctx.arc(-sunR * 0.26, -sunR * 0.1, 2.6, 0, Math.PI * 2);
-      ctx.arc(sunR * 0.26, -sunR * 0.1, 2.6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#92400e';
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.arc(0, sunR * 0.04, sunR * 0.28, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-      ctx.restore();
-
-      // Soft Clouds
-      for (const c of world.clouds) {
-        c.x -= c.spd + world.speed * 0.06;
-        if (c.x < -120) c.x = world.w + 110;
-        if (c.puff > 0) c.puff = Math.max(0, c.puff - 0.06);
-        const sc = c.s * (1 + c.puff * 0.22);
-        ctx.save();
-        ctx.translate(c.x, c.y);
-        ctx.scale(sc, sc);
-        ctx.fillStyle = biome.isNight ? 'rgba(203,213,225,0.22)' : 'rgba(255,255,255,0.86)';
-        ctx.beginPath();
-        ctx.arc(0, 0, 22, 0, Math.PI * 2);
-        ctx.arc(22, -8, 26, 0, Math.PI * 2);
-        ctx.arc(46, 0, 20, 0, Math.PI * 2);
-        ctx.arc(22, 6, 22, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // Interactive Hot Air Balloons
-      for (const b of world.balloons) {
-        b.x -= 0.22 + world.speed * 0.04;
-        if (b.x < -60) { b.x = world.w + 80; b.y = 110 + Math.random() * 90; }
-        b.y += b.vy;
-        b.vy *= 0.92;
-        const bobY = b.y + Math.sin(t * 0.002 + b.phase) * 7;
-        ctx.save();
-        ctx.translate(b.x, bobY);
-        // Basket ropes
-        ctx.strokeStyle = '#78350f';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(-6, 16); ctx.lineTo(-4, 28);
-        ctx.moveTo(6, 16);  ctx.lineTo(4, 28);
-        ctx.stroke();
-        // Basket
-        ctx.fillStyle = '#b45309';
-        drawRoundRect(-7, 27, 14, 10, 3);
-        ctx.fill();
-        // Envelope
-        ctx.fillStyle = b.color;
-        ctx.beginPath();
-        ctx.arc(0, 0, 20, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = b.stripe;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 8, 20, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-
-    function drawLandscape(biome, railY, t) {
-      // Far Rolling Hills
-      ctx.fillStyle = biome.hillFar;
-      ctx.beginPath();
-      ctx.moveTo(0, world.h);
-      const farStep = 260;
-      const farOff = (world.scroll * 0.18) % farStep;
-      for (let x = -farStep; x <= world.w + farStep; x += farStep) {
-        const px = x - farOff;
-        ctx.quadraticCurveTo(px + farStep * 0.5, railY - 125, px + farStep, railY - 38);
-      }
-      ctx.lineTo(world.w, world.h);
-      ctx.closePath();
-      ctx.fill();
-
-      // Near Hills + Cute Trees & Houses
-      ctx.fillStyle = biome.hillNear;
-      ctx.beginPath();
-      ctx.moveTo(0, world.h);
-      const nearStep = 210;
-      const nearOff = (world.scroll * 0.42) % nearStep;
-      for (let x = -nearStep; x <= world.w + nearStep; x += nearStep) {
-        const px = x - nearOff;
-        ctx.quadraticCurveTo(px + nearStep * 0.5, railY - 72, px + nearStep, railY - 14);
-      }
-      ctx.lineTo(world.w, world.h);
-      ctx.closePath();
-      ctx.fill();
-
-      // Parallax Trees & Windmills along the near hill
-      const propSpacing = 240;
-      const propOff = (world.scroll * 0.55) % propSpacing;
-      const startIdx = Math.floor((world.scroll * 0.55) / propSpacing);
-      for (let i = -1; i <= Math.ceil(world.w / propSpacing) + 1; i++) {
-        const px = i * propSpacing - propOff;
-        const idx = startIdx + i;
-        const baseY = railY - 16;
-        if (Math.abs(idx) % 3 === 0) {
-          // Cute windmill
-          ctx.fillStyle = '#fef3c7';
-          ctx.beginPath();
-          ctx.moveTo(px - 10, baseY);
-          ctx.lineTo(px - 6, baseY - 36);
-          ctx.lineTo(px + 6, baseY - 36);
-          ctx.lineTo(px + 10, baseY);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = '#ef4444';
-          ctx.beginPath();
-          ctx.arc(px, baseY - 36, 7, Math.PI, 0);
-          ctx.fill();
-          // Spinning blades
-          ctx.save();
-          ctx.translate(px, baseY - 34);
-          ctx.rotate(t * 0.002 + idx);
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 3;
-          for (let b = 0; b < 4; b++) {
-            ctx.rotate(Math.PI / 2);
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(0, -18);
-            ctx.stroke();
-          }
-          ctx.restore();
-        } else {
-          // Round cartoon tree
-          ctx.fillStyle = '#78350f';
-          ctx.fillRect(px - 4, baseY - 22, 8, 22);
-          ctx.fillStyle = biome.isNight ? '#065f46' : (biome.petals ? '#f9a8d4' : '#15803d');
-          ctx.beginPath();
-          ctx.arc(px, baseY - 30, 17, 0, Math.PI * 2);
-          ctx.arc(px - 11, baseY - 24, 12, 0, Math.PI * 2);
-          ctx.arc(px + 11, baseY - 24, 12, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // Ground Meadow below rails
-      ctx.fillStyle = biome.ground;
-      ctx.fillRect(0, railY - 4, world.w, world.h - railY + 10);
-
-      // Periodic Sparkling River & Wooden Bridge under the tracks!
-      const riverCycle = 1200;
-      const riverX = world.w - ((world.scroll * 0.95) % riverCycle) + 120;
-      if (riverX > -240 && riverX < world.w + 240) {
-        ctx.fillStyle = biome.isNight ? '#1d4ed8' : '#38bdf8';
-        ctx.fillRect(riverX - 85, railY + 6, 170, world.h - railY);
-        // Water shimmer lines
-        ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-        ctx.lineWidth = 3;
-        for (let r = 0; r < 3; r++) {
-          const wy = railY + 26 + r * 24;
-          const wx = riverX - 55 + Math.sin(t * 0.004 + r) * 14;
-          ctx.beginPath();
-          ctx.moveTo(wx, wy);
-          ctx.lineTo(wx + 42, wy);
-          ctx.stroke();
-        }
-        // Wooden bridge pillars
-        ctx.fillStyle = '#92400e';
-        ctx.fillRect(riverX - 74, railY + 4, 14, world.h - railY);
-        ctx.fillRect(riverX + 60, railY + 4, 14, world.h - railY);
-        ctx.fillStyle = '#b45309';
-        ctx.fillRect(riverX - 95, railY + 2, 190, 11);
-      }
-
-      // Gravel Ballast & Railway Ties
-      ctx.fillStyle = '#78716c';
-      ctx.fillRect(0, railY - 2, world.w, 12);
-
-      const tieStep = 26;
-      const tieOff = (world.scroll * 1.15) % tieStep;
-      ctx.fillStyle = '#78350f';
-      for (let x = -tieStep; x <= world.w + tieStep; x += tieStep) {
-        ctx.fillRect(x - tieOff, railY - 2, 12, 10);
-      }
-
-      // Shiny Steel Rail
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(0, railY - 3, world.w, 4);
-      ctx.fillStyle = '#94a3b8';
-      ctx.fillRect(0, railY + 1, world.w, 2);
-
-      // Ambient Butterflies / Petals / Fireflies
-      if (biome.isNight) {
-        for (const f of world.fireflies) {
-          const fx = (f.x * world.w + Math.sin(t * 0.0014 + f.phase) * 28 + world.w) % world.w;
-          const fy = f.y * world.h + Math.cos(t * 0.002 + f.phase) * 14;
-          const al = 0.35 + 0.65 * Math.abs(Math.sin(t * 0.004 + f.phase));
-          ctx.fillStyle = `rgba(253,224,71,${al.toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(fx, fy, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } else if (biome.petals) {
-        for (const p of world.petals) {
-          p.x -= 0.9 + world.speed * 0.25;
-          p.y += 0.55;
-          if (p.x < -10) p.x = world.w + 15;
-          if (p.y > railY) { p.y = -10; p.x = Math.random() * world.w; }
-          ctx.fillStyle = 'rgba(249,168,212,0.85)';
-          ctx.beginPath();
-          ctx.ellipse(p.x, p.y, p.r, p.r * 0.6, t * 0.003 + p.phase, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } else {
-        for (const bf of world.butterflies) {
-          bf.x -= 0.7 + world.speed * 0.15;
-          if (bf.x < -20) { bf.x = world.w + 20; bf.y = Math.max(120, railY - 60 - Math.random() * 110); }
-          const by = bf.y + Math.sin(t * 0.007 + bf.phase) * 10;
-          const flap = Math.abs(Math.sin(t * 0.02 + bf.phase));
-          ctx.save();
-          ctx.translate(bf.x, by);
-          ctx.fillStyle = bf.color;
-          ctx.beginPath();
-          ctx.ellipse(-4, 0, 5 * flap + 2, 4, -0.3, 0, Math.PI * 2);
-          ctx.ellipse(4, 0, 5 * flap + 2, 4, 0.3, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-      }
-    }
-
-    function drawWheel(x, y, r, angle, rimColor = '#334155') {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-      ctx.fillStyle = rimColor;
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.stroke();
-      ctx.strokeStyle = '#94a3b8';
-      ctx.lineWidth = 2.2;
-      for (let i = 0; i < 4; i++) {
-        const a = (i * Math.PI) / 2;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(Math.cos(a) * (r - 3), Math.sin(a) * (r - 3));
-        ctx.stroke();
-      }
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath();
-      ctx.arc(0, 0, Math.max(3, r * 0.28), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawWagon(x, y, w, h, cfg, t, isSlot) {
-      const bounce = cfg.hop ? -Math.sin(cfg.hop * Math.PI) * 20 : 0;
-      const gy = y + bounce + world.trainHopY * 0.55;
-
-      // Shadow
-      ctx.fillStyle = 'rgba(15,23,42,0.18)';
-      ctx.beginPath();
-      ctx.ellipse(x + w / 2, y + 2, w * 0.44, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Chassis bar
-      ctx.fillStyle = '#334155';
-      drawRoundRect(x + 2, gy - 20, w - 4, 11, 4);
-      ctx.fill();
-
-      if (cfg.isPending) {
-        // Upcoming waiting wagon outline for multi-wagon Word Train
-        ctx.save();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-        drawRoundRect(x, gy - 18 - h, w, h, 16);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-        ctx.lineWidth = 3;
-        ctx.setLineDash([6, 6]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
-      } else if (isSlot) {
-        const pulse = 1 + Math.sin(t * 0.008) * 0.05;
-        ctx.save();
-        ctx.translate(x + w / 2, gy - 18 - h / 2);
-        ctx.scale(pulse, pulse);
-        ctx.fillStyle = world.slotHighlight ? 'rgba(250,204,21,0.52)' : 'rgba(254,240,138,0.34)';
-        drawRoundRect(-w / 2, -h / 2, w, h, 16);
-        ctx.fill();
-        ctx.strokeStyle = world.slotHighlight ? '#facc15' : '#ffffff';
-        ctx.lineWidth = world.slotHighlight ? 5 : 4;
-        ctx.setLineDash([8, 6]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 38px Fredoka, Nunito, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.shadowColor = 'rgba(0,0,0,0.28)';
-        ctx.shadowBlur = 4;
-        ctx.fillText('?', 0, 2);
-        ctx.restore();
-      } else {
-        const col = cfg.colorObj || COLORS[0];
-        ctx.fillStyle = col.hex;
-        drawRoundRect(x, gy - 18 - h, w, h, 16);
-        ctx.fill();
-
-        // Glossy top highlight
-        ctx.fillStyle = 'rgba(255,255,255,0.26)';
-        drawRoundRect(x + 6, gy - 14 - h, w - 12, 14, 7);
-        ctx.fill();
-
-        // Crisp white border
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 4;
-        drawRoundRect(x, gy - 18 - h, w, h, 16);
-        ctx.stroke();
-
-        // Label (number, letter, or color star/emoji)
-        if (cfg.label) {
-          ctx.save();
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '900 36px Fredoka, Nunito, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.shadowColor = 'rgba(0,0,0,0.3)';
-          ctx.shadowBlur = 4;
-          ctx.shadowOffsetY = 2;
-          ctx.fillText(cfg.label, x + w / 2, gy - 18 - h / 2 + 2);
-          ctx.restore();
-        }
-      }
-
-      // Wheels
-      drawWheel(x + 20, y - 10, 12, world.wheelAngle);
-      drawWheel(x + w - 20, y - 10, 12, world.wheelAngle);
-    }
-
-    function drawLocomotive(x, y, t) {
-      const tr = TRAINS.find(item => item.id === state.trainId) || TRAINS[0];
-      const chugBob = world.speed > 0.2 ? Math.sin(t * 0.025) * 1.8 : 0;
-      const ly = y + world.trainHopY + chugBob;
-
-      // Ground shadow
-      ctx.fillStyle = 'rgba(15,23,42,0.2)';
-      ctx.beginPath();
-      ctx.ellipse(x + 66, y + 2, 62, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Headlight Beam (shines at night OR inside tunnel!)
-      const biome = BIOMES[state.biomeIdx];
-      if (biome.isNight || world.tunnelActive) {
-        ctx.save();
-        const beamGrad = ctx.createLinearGradient(x + 122, ly - 46, x + 310, ly - 32);
-        beamGrad.addColorStop(0, 'rgba(254,240,138,0.68)');
-        beamGrad.addColorStop(1, 'rgba(254,240,138,0)');
-        ctx.fillStyle = beamGrad;
-        ctx.beginPath();
-        ctx.moveTo(x + 122, ly - 52);
-        ctx.lineTo(x + 310, ly - 98);
-        ctx.lineTo(x + 310, ly + 8);
-        ctx.lineTo(x + 122, ly - 36);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // Cowcatcher front bumper
-      ctx.fillStyle = tr.roof;
-      ctx.beginPath();
-      ctx.moveTo(x + 114, ly - 16);
-      ctx.lineTo(x + 134, ly - 10);
-      ctx.lineTo(x + 114, ly - 34);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-
-      // Chimney
-      ctx.fillStyle = '#1e293b';
-      drawRoundRect(x + 76, ly - 98, 22, 34, 5);
-      ctx.fill();
-      ctx.fillStyle = tr.roof;
-      drawRoundRect(x + 71, ly - 104, 32, 11, 5);
-      ctx.fill();
-
-      // Boiler body
-      ctx.fillStyle = tr.body;
-      drawRoundRect(x + 48, ly - 72, 72, 52, 16);
-      ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 3.5;
-      ctx.stroke();
-
-      // Boiler decorative stripe
-      ctx.fillStyle = tr.roof;
-      ctx.fillRect(x + 56, ly - 46, 56, 8);
-
-      // Cabin
-      ctx.fillStyle = tr.dark;
-      drawRoundRect(x + 4, ly - 98, 52, 78, 12);
-      ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 3.5;
-      ctx.stroke();
-
-      // Cabin Roof
-      ctx.fillStyle = tr.roof;
-      drawRoundRect(x - 2, ly - 106, 64, 14, 7);
-      ctx.fill();
-
-      // Cabin Window & Cute Driver
-      ctx.fillStyle = '#bae6fd';
-      drawRoundRect(x + 14, ly - 84, 32, 28, 8);
-      ctx.fill();
-      // Smiling little conductor inside window
-      ctx.fillStyle = '#fed7aa';
-      ctx.beginPath();
-      ctx.arc(x + 30, ly - 68, 9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#1d4ed8';
-      ctx.beginPath();
-      ctx.arc(x + 30, ly - 73, 9, Math.PI, 0);
-      ctx.fill();
-      ctx.fillStyle = '#1e293b';
-      ctx.beginPath();
-      ctx.arc(x + 27, ly - 68, 1.5, 0, Math.PI * 2);
-      ctx.arc(x + 33, ly - 68, 1.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Friendly Eyes on the Front Boiler!
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(x + 104, ly - 56, 7.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.arc(x + 106, ly - 56, 3.6, 0, Math.PI * 2);
-      ctx.fill();
-      // Headlight lamp
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath();
-      ctx.arc(x + 120, ly - 45, 7, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Base frame
-      ctx.fillStyle = '#1e293b';
-      drawRoundRect(x + 2, ly - 24, 118, 12, 5);
-      ctx.fill();
-
-      // Big Rear Wheel + Front Wheels + Piston Rod
-      drawWheel(x + 26, y - 16, 17, world.wheelAngle, tr.wheel);
-      drawWheel(x + 68, y - 13, 14, world.wheelAngle, tr.wheel);
-      drawWheel(x + 102, y - 13, 14, world.wheelAngle, tr.wheel);
-
-      const rodX = Math.cos(world.wheelAngle) * 7;
-      const rodY = Math.sin(world.wheelAngle) * 7;
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 4;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(x + 26 + rodX, y - 16 + rodY);
-      ctx.lineTo(x + 102 + rodX, y - 13 + rodY);
-      ctx.stroke();
-    }
-
-    // ---- Real Layered Mountain Tunnel (Back behind train, Mountain Mask in front!) ----
-    function getTunnelGeometry() {
-      // Moves smoothly across the entire viewport so train enters & emerges
-      const span = world.w * 2.4;
-      const mountainW = world.w * 1.18;
-      const leftX = world.w + 90 - world.tunnelProgress * (span);
-      return { leftX, rightX: leftX + mountainW, mountainW };
-    }
-
-    function drawTunnelBack(railY) {
-      if (!world.tunnelActive) return;
-      const { leftX, rightX } = getTunnelGeometry();
-      const archH = Math.min(200, world.h * 0.36);
-
-      // Dark interior tunnel cavern behind the train
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(leftX + 18, railY - archH, rightX - leftX - 36, archH + 14);
-    }
-
-    function drawTunnelFront(railY) {
-      if (!world.tunnelActive) return;
-      const { leftX, rightX, mountainW } = getTunnelGeometry();
-      const archH = Math.min(185, world.h * 0.34);
-      const peakY = Math.max(20, railY - world.h * 0.52);
-
-      // Solid Mountain Rock Facade covering the train while it's inside!
-      ctx.save();
-      ctx.fillStyle = '#475569';
-      ctx.beginPath();
-      ctx.moveTo(leftX - 50, world.h);
-      ctx.lineTo(leftX + 20, railY - archH - 40);
-      ctx.quadraticCurveTo(leftX + mountainW * 0.28, peakY, leftX + mountainW * 0.5, peakY - 12);
-      ctx.quadraticCurveTo(leftX + mountainW * 0.72, peakY, rightX - 20, railY - archH - 40);
-      ctx.lineTo(rightX + 50, world.h);
-      ctx.closePath();
-      ctx.fill();
-
-      // Grassy mountain cap
-      ctx.fillStyle = '#15803d';
-      ctx.beginPath();
-      ctx.moveTo(leftX + 20, railY - archH - 40);
-      ctx.quadraticCurveTo(leftX + mountainW * 0.28, peakY, leftX + mountainW * 0.5, peakY - 12);
-      ctx.quadraticCurveTo(leftX + mountainW * 0.72, peakY, rightX - 20, railY - archH - 40);
-      ctx.quadraticCurveTo(leftX + mountainW * 0.5, railY - archH - 65, leftX + 20, railY - archH - 40);
-      ctx.closePath();
-      ctx.fill();
-
-      // Decorative Tunnel Stone Portal Frame on entrance (left edge) & exit (right edge)
-      const drawPortalArch = (px) => {
-        ctx.fillStyle = '#94a3b8';
-        drawRoundRect(px - 18, railY - archH, 36, archH + 8, 12);
-        ctx.fill();
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 4;
-        ctx.stroke();
-        // Cute glowing lantern above tunnel portal
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath();
-        ctx.arc(px, railY - archH - 12, 9, 0, Math.PI * 2);
-        ctx.fill();
-      };
-      drawPortalArch(leftX + 24);
-      drawPortalArch(rightX - 24);
-
-      // Inside tunnel darkness tint when screen is fully covered
-      const centerDist = Math.abs(world.tunnelProgress - 0.5);
-      if (centerDist < 0.16) {
-        const darkAlpha = (1 - centerDist / 0.16) * 0.52;
-        ctx.fillStyle = `rgba(15,23,42,${darkAlpha.toFixed(2)})`;
-        ctx.fillRect(0, 0, world.w, world.h);
-      }
-      ctx.restore();
-    }
-
-    function drawTrainAndWagons(t) {
-      const wagons = getActiveWagons();
-      const m = getTrainMetrics(wagons.length);
-      const { scale, railY, locoX, wagonW, wagonH, gap } = m;
-
-      world.dropSlotRect = null;
-      world.freeWagonRects = [];
-
-      ctx.save();
-      ctx.translate(locoX, railY);
-      ctx.scale(scale, scale);
-
-      for (let i = 0; i < wagons.length; i++) {
-        const wCfg = wagons[i];
-        if (wCfg.hop > 0) wCfg.hop = Math.max(0, wCfg.hop - 0.06);
-        const wx = -(i + 1) * (wagonW + gap) - 2;
-
-        // Coupling link
-        ctx.strokeStyle = '#1e293b';
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.moveTo(wx + wagonW - 2, -16);
-        ctx.lineTo(wx + wagonW + gap + 5, -16);
-        ctx.stroke();
-
-        drawWagon(wx, 0, wagonW, wagonH, wCfg, t, !!wCfg.isSlot);
-
-        const rect = {
-          x: locoX + wx * scale,
-          y: railY + (-wagonH - 22) * scale,
-          w: wagonW * scale,
-          h: (wagonH + 24) * scale
-        };
-        if (wCfg.isSlot) world.dropSlotRect = rect;
-        if (state.mode === 'free') world.freeWagonRects.push({ idx: i, ...rect });
-      }
-
-      drawLocomotive(0, 0, t);
-      ctx.restore();
-    }
-
-    function drawFlyingWagon(t) {
-      const fw = world.flyingWagon;
-      if (!fw) return;
-      fw.progress += 0.068;
-      if (fw.progress >= 1) {
-        const cb = fw.onArrive;
-        world.flyingWagon = null;
-        if (cb) cb();
-        return;
-      }
-      const p = fw.progress;
-      const ease = 1 - Math.pow(1 - p, 3);
-      const x = fw.sx + (fw.tx - fw.sx) * ease;
-      const arc = Math.sin(p * Math.PI) * Math.min(115, world.h * 0.22);
-      const y = fw.sy + (fw.ty - fw.sy) * ease - arc;
-      const sc = 1.0 - (1.0 - (fw.targetScale || 0.88)) * p;
-
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(sc, sc);
-      drawWagon(-42, 34, 84, 68, fw.cfg, t, false);
-      ctx.restore();
-    }
-
-    function drawParticlesAndSteam() {
-      // Steam puffs
-      for (let i = world.steam.length - 1; i >= 0; i--) {
-        const s = world.steam[i];
-        s.x += s.vx;
-        s.y += s.vy;
-        s.r += 0.26;
-        s.alpha -= 0.016;
-        if (s.alpha <= 0) {
-          world.steam.splice(i, 1);
-          continue;
-        }
-        ctx.fillStyle = `rgba(255,255,255,${s.alpha.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, Math.max(1, s.r), 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Confetti & Stars
-      for (let i = world.particles.length - 1; i >= 0; i--) {
-        const p = world.particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.16;
-        p.rot += p.vrot;
-        p.life -= 0.017;
-        if (p.life <= 0) {
-          world.particles.splice(i, 1);
-          continue;
-        }
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.fillStyle = p.color;
-        if (p.star) {
-          drawStarShape(0, 0, 5, p.size, p.size * 0.45);
-          ctx.fill();
-        } else {
-          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.72);
-        }
-        ctx.restore();
-      }
-    }
-
-    // ---- Main 60FPS Animation Loop ----
-    function animate(t) {
-      requestAnimationFrame(animate);
-      if (world.w < 2 || world.h < 2) return;
-
-      // Smooth speed interpolation
-      world.speed += (world.targetSpeed - world.speed) * 0.06;
-      world.scroll += world.speed;
-      world.wheelAngle += world.speed * 0.062;
-
-      // Train hop physics
-      if (world.trainHopY < 0 || world.trainHopVel !== 0) {
-        world.trainHopY += world.trainHopVel;
-        world.trainHopVel += 0.65;
-        if (world.trainHopY >= 0) {
-          world.trainHopY = 0;
-          world.trainHopVel = 0;
-        }
-      }
-
-      // Rhythmic steam & chug-chug synced to wheels
-      if (world.speed > 0.35 && world.wheelAngle - world.lastChugAngle >= Math.PI * 0.9) {
-        world.lastChugAngle = world.wheelAngle;
-        const accent = Math.floor(world.wheelAngle / (Math.PI * 0.9)) % 2 === 0;
-        if (state.mode !== 'lang') sound.playChug(accent);
-        const m = getTrainMetrics(getActiveWagons().length);
-        spawnSteam(m.locoX + 86 * m.scale, m.railY - 104 * m.scale, false);
-      }
-
-      // Tunnel progression
-      if (world.tunnelActive) {
-        world.tunnelProgress += 0.0115;
-        if (!world.tunnelSwapped && world.tunnelProgress >= 0.48) {
-          world.tunnelSwapped = true;
-          state.biomeIdx = (state.biomeIdx + 1) % BIOMES.length;
-        }
-        if (world.tunnelProgress >= 1.0) {
-          world.tunnelActive = false;
-          world.tunnelProgress = 0;
-          world.targetSpeed = getDesiredSpeed();
-          const cb = world.tunnelCallback;
-          world.tunnelCallback = null;
-          spawnConfetti(world.w * 0.5, getRailY() - 90, 22);
-          if (cb) cb();
-        }
-      }
-
-      const biome = BIOMES[state.biomeIdx];
-      const railY = getRailY();
-
-      drawSky(biome, t);
-      drawLandscape(biome, railY, t);
-      drawTunnelBack(railY);
-      drawTrainAndWagons(t);
-      drawTunnelFront(railY);
-      drawFlyingWagon(t);
-      drawParticlesAndSteam();
-    }
-
-    function getDesiredSpeed() {
-      if (state.mode === 'free') return [0, 1.3, 2.9, 5.2][state.freeSpeedIdx] || 1.3;
-      if (['adventure', 'colors', 'numbers', 'letters'].includes(state.mode)) return 0.25;
-      return 1.6;
-    }
-
-    // ---- Direct Canvas Touch Interactions (Train, Sun, Balloons, Clouds, Free Wagons) ----
-    el.canvas.addEventListener('pointerdown', (e) => {
-      if (state.mode === 'lang') return;
-      sound.init();
-      const rect = el.canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      // 1. Tap Locomotive -> Hop & Whistle
-      const m = getTrainMetrics(getActiveWagons().length);
-      if (x >= m.locoX - 16 * m.scale && x <= m.locoX + 138 * m.scale &&
-          y >= m.railY - 115 * m.scale && y <= m.railY + 14 * m.scale) {
-        hopTrain(true);
-        return;
-      }
-
-      // 2. Tap Free-Play Wagons -> Hop & Speak label
-      if (state.mode === 'free') {
-        for (const wr of world.freeWagonRects) {
-          if (x >= wr.x && x <= wr.x + wr.w && y >= wr.y && y <= wr.y + wr.h) {
-            const w = state.freeWagons[wr.idx];
-            if (w) {
-              w.hop = 1;
-              sound.playPop(wr.idx);
-              speakTileLabel(w.label);
-            }
-            return;
-          }
-        }
-      }
-
-      // 3. Tap Sun / Moon -> Magic Stars
-      const sx = world.w - Math.min(82, world.w * 0.16);
-      const sy = Math.max(76, world.h * 0.14);
-      if (Math.hypot(x - sx, y - sy) < 48) {
-        world.sunPulse = 1;
-        sound.playSparkle();
-        spawnConfetti(sx, sy, 18);
-        return;
-      }
-
+// ... existing code ...
       // 4. Tap Hot Air Balloons -> Float upward!
       for (const b of world.balloons) {
         if (Math.hypot(x - b.x, y - b.y) < 34) {
           b.vy = -5.5;
-          sound.playPop(5);
+          sound.playBubble(2);
           spawnConfetti(b.x, b.y, 10);
           return;
         }
@@ -3035,230 +849,12 @@
       for (const c of world.clouds) {
         if (Math.hypot(x - (c.x + 22), y - c.y) < 42) {
           c.puff = 1;
-          sound.playPop(2);
+          sound.playBubble(0);
           return;
         }
       }
     });
-
-    // =========================================================================
-    // 7. TASK GENERATOR (5-YEAR-OLD SMART & SIMPLE QUESTIONS, TR & DE)
-    // =========================================================================
-    function pickRandom(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
-    }
-
-    function shuffle(arr) {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    }
-
-    function pickDistinct(arr, count, excludeFn = null) {
-      const pool = excludeFn ? arr.filter(x => !excludeFn(x)) : arr.slice();
-      return shuffle(pool).slice(0, count);
-    }
-
-    function colorName(c) {
-      return state.lang === 'de' ? c.de : c.tr;
-    }
-
-    function letterPhonetic(ch) {
-      return (LETTER_PHONETIC[state.lang] && LETTER_PHONETIC[state.lang][ch]) || ch;
-    }
-
-    function speakTileLabel(label) {
-      const n = parseInt(label, 10);
-      if (!isNaN(n) && n >= 1 && n <= 10) {
-        voice.speak(NUM_WORDS[state.lang][n], true);
-      } else {
-        voice.speak(letterPhonetic(label), true);
-      }
-    }
-
-    function buildWordStepOptions(targetChar, choiceCount) {
-      const alphabet = Object.keys(LETTER_PHONETIC[state.lang]).filter(ch => ch !== targetChar && ch !== 'ß' && ch !== 'Ğ');
-      const distractors = pickDistinct(alphabet, Math.max(1, choiceCount - 1));
-      const palette = shuffle(COLORS);
-      return shuffle([targetChar, ...distractors]).map((ch, idx) => ({
-        id: ch,
-        label: ch,
-        colorObj: palette[idx % palette.length],
-        correct: ch === targetChar,
-        spoken: letterPhonetic(ch)
-      }));
-    }
-
-    function buildTask(spec) {
-      const lang = state.lang;
-      const choices = spec.choices || 3;
-      let type = spec.type;
-      if (type === 'final_mix') {
-        type = pickRandom(['pattern', 'count', 'word_train', 'combo_num', 'color_obj']);
-      }
-
-      // 0. WORD TRAIN (Storybook & 5yo daily-life words built wagon-by-wagon!)
-      if (type === 'word_train') {
-        let pool = WORD_BANK[lang].slice();
-        if (spec.easy) pool = pool.filter(w => w.easy);
-        else if (spec.specialOnly) pool = pool.filter(w => w.special);
-        else if (spec.maxLen) pool = pool.filter(w => w.word.length <= spec.maxLen);
-        if (!pool.length) pool = WORD_BANK[lang].slice();
-
-        const fresh = pool.filter(w => !state.recentWords.includes(w.word));
-        const entry = pickRandom(fresh.length ? fresh : pool);
-        state.recentWords.push(entry.word);
-        if (state.recentWords.length > 10) state.recentWords.shift();
-
-        const letters = Array.from(entry.word);
-        const L = letters.length;
-        // Arrange left-to-right behind locomotive: wagon index (L-1) is leftmost (letter 0), index 0 is rightmost
-        const trainWagons = letters.map((_, wIdx) => {
-          const letterPos = L - 1 - wIdx;
-          return letterPos === 0 ? { isSlot: true } : { isPending: true };
-        });
-
-        const spokenWord = entry.word.charAt(0) + entry.word.slice(1).toLocaleLowerCase(lang === 'tr' ? 'tr-TR' : 'de-DE');
-        const firstSound = letterPhonetic(letters[0]);
-        return {
-          kind: 'word_train',
-          word: entry.word,
-          spokenWord,
-          emoji: entry.emoji,
-          letters,
-          stepIndex: 0,
-          choiceCount: choices,
-          promptText: UI_TEXT[lang].wordIntro(spokenWord, firstSound),
-          trainWagons,
-          options: buildWordStepOptions(letters[0], choices)
-        };
-      }
-
-      // 1. SIMPLE COLOR FIND ("Mavi vagonu bul!" / "Finde den blauen Wagen!")
-      if (type === 'color_find') {
-        const target = pickRandom(COLORS);
-        const others = pickDistinct(COLORS, choices - 1, c => c.id === target.id);
-        const options = shuffle([target, ...others]).map(c => ({
-          id: c.id, label: '★', colorObj: c, correct: c.id === target.id,
-          spoken: colorName(c)
-        }));
-        return {
-          kind: 'color_find',
-          targetColor: target,
-          promptText: lang === 'de'
-            ? `Finde den Wagen in ${target.de}!`
-            : `${target.tr} vagonu bulup trene tak!`,
-          trainWagons: [{ isSlot: true }],
-          options
-        };
-      }
-
-      // 2. OBJECT COLOR MATCH (🍓 -> Red, 🍌 -> Yellow, 🐸 -> Green)
-      if (type === 'color_obj') {
-        const obj = pickRandom(COLOR_OBJECTS);
-        const target = COLORS.find(c => c.id === obj.colorId);
-        const others = pickDistinct(COLORS, choices - 1, c => c.id === target.id);
-        const options = shuffle([target, ...others]).map(c => ({
-          id: c.id, label: '★', colorObj: c, correct: c.id === target.id,
-          spoken: colorName(c)
-        }));
-        return {
-          kind: 'color_obj',
-          emoji: obj.emoji,
-          promptText: lang === 'de'
-            ? `${obj.de}! Welche Farbe hat das?`
-            : `${obj.tr} hangi renk? Doğru vagonu seç!`,
-          trainWagons: [{ isSlot: true }],
-          options
-        };
-      }
-
-      // 3. SIMPLE COLOR PATTERN (Red - Blue - Red - ?)
-      if (type === 'pattern') {
-        const [c1, c2] = pickDistinct(COLORS, 2);
-        const target = c2;
-        const others = pickDistinct(COLORS, choices - 1, c => c.id === target.id);
-        // Make sure c1 is among distractors so it's a real pattern check
-        const distractorPool = [c1, ...others.filter(c => c.id !== c1.id)].slice(0, choices - 1);
-        const options = shuffle([target, ...distractorPool]).map(c => ({
-          id: c.id, label: '★', colorObj: c, correct: c.id === target.id,
-          spoken: colorName(c)
-        }));
-        return {
-          kind: 'pattern',
-          seqColors: [c1, c2, c1],
-          promptText: lang === 'de'
-            ? `${c1.de}, ${c2.de}, ${c1.de}... Welche Farbe kommt jetzt?`
-            : `${c1.tr}, ${c2.tr}, ${c1.tr}... Sırada hangi renk var?`,
-          trainWagons: [
-            { isSlot: true },
-            { label: '★', colorObj: c1, hop: 0 },
-            { label: '★', colorObj: c2, hop: 0 }
-          ],
-          options
-        };
-      }
-
-      // 4. TAPPABLE VISUAL COUNTING (1-10)
-      if (type === 'count') {
-        const min = spec.min || 1;
-        const max = spec.max || 6;
-        const count = min + Math.floor(Math.random() * (max - min + 1));
-        const item = pickRandom(COUNT_ITEMS);
-        const numPool = [];
-        for (let n = Math.max(1, min - 1); n <= Math.min(10, max + 1); n++) {
-          if (n !== count) numPool.push(n);
-        }
-        const wrongNums = shuffle(numPool).slice(0, choices - 1);
-        const palette = shuffle(COLORS);
-        const options = shuffle([count, ...wrongNums]).map((n, idx) => ({
-          id: String(n), label: String(n), colorObj: palette[idx % palette.length],
-          correct: n === count, spoken: NUM_WORDS[lang][n]
-        }));
-        return {
-          kind: 'count',
-          count,
-          emoji: item.emoji,
-          promptText: lang === 'de'
-            ? `Wie viele ${item.de} sind das? Tipp sie an zum Zählen!`
-            : `Burada kaç tane ${item.tr} var? Dokunup sayalım!`,
-          trainWagons: [{ isSlot: true }],
-          options
-        };
-      }
-
-      // 5. SIMPLE NUMBER SEQUENCE (3 - 4 - ?)
-      if (type === 'sequence') {
-        const minStart = Math.max(1, (spec.min || 1));
-        const maxStart = Math.min(8, (spec.max || 8) - 2);
-        const start = minStart + Math.floor(Math.random() * Math.max(1, maxStart - minStart + 1));
-        const target = start + 2;
-        const numPool = [];
-        for (let n = 1; n <= 10; n++) if (n !== target && n !== start && n !== start + 1) numPool.push(n);
-        const wrongNums = shuffle(numPool).slice(0, choices - 1);
-        const palette = shuffle(COLORS);
-        const options = shuffle([target, ...wrongNums]).map((n, idx) => ({
-          id: String(n), label: String(n), colorObj: palette[idx % palette.length],
-          correct: n === target, spoken: NUM_WORDS[lang][n]
-        }));
-        return {
-          kind: 'sequence',
-          seq: [start, start + 1],
-          promptText: lang === 'de'
-            ? `${NUM_WORDS.de[start]}, ${NUM_WORDS.de[start + 1]}... Welche Zahl kommt danach?`
-            : `${NUM_WORDS.tr[start]}, ${NUM_WORDS.tr[start + 1]}... Sırada hangi sayı var?`,
-          trainWagons: [
-            { isSlot: true },
-            { label: String(start + 1), colorObj: COLORS[1], hop: 0 },
-            { label: String(start), colorObj: COLORS[0], hop: 0 }
-          ],
-          options
-        };
-      }
-
+// ... existing code ...
       // 6. SMART COMBO: COLOR + NUMBER ("Mavi 5!" / "Blau 5!")
       if (type === 'combo_num') {
         const min = spec.min || 1;
@@ -3276,8 +872,8 @@
           badgeColor: c1,
           badgeLabel: String(targetNum),
           promptText: lang === 'de'
-            ? `Finde den ${c1.de}en Wagen mit der ${NUM_WORDS.de[targetNum]}!`
-            : `${c1.tr} ${NUM_WORDS.tr[targetNum]} vagonunu bul!`,
+            ? `Wo ist die ${NUM_WORDS.de[targetNum]} in ${c1.de}?`
+            : `${c1.tr} ${NUM_WORDS.tr[targetNum]} nerede?`,
           trainWagons: [{ isSlot: true }],
           options: shuffle(opts)
         };
@@ -3297,790 +893,25 @@
           badgeColor: c1,
           badgeLabel: l1.ch,
           promptText: lang === 'de'
-            ? `Finde das ${c1.de}e ${l1.phonetic}!`
-            : `${c1.tr} ${l1.phonetic} vagonunu bul!`,
+            ? `Wo ist das ${l1.phonetic} in ${c1.de}?`
+            : `${c1.tr} ${l1.phonetic} nerede?`,
           trainWagons: [{ isSlot: true }],
           options: shuffle(opts)
         };
       }
-
-      // 8. SPECIAL LETTERS (TR: Ç, Ö, Ş, Ü / DE: Ä, Ö, Ü)
-      if (type === 'letter_spec') {
-        const pool = SPECIAL_LETTERS[lang];
-        const target = pickRandom(pool);
-        const others = pickDistinct([...pool, ...LETTER_BANK[lang].slice(0, 5)], choices - 1, l => l.ch === target.ch);
-        const palette = shuffle(COLORS);
-        const options = shuffle([target, ...others]).map((l, idx) => ({
-          id: l.ch, label: l.ch, colorObj: palette[idx % palette.length],
-          correct: l.ch === target.ch, spoken: l.phonetic
-        }));
-        return {
-          kind: 'letter_find',
-          targetChar: target.ch,
-          promptText: lang === 'de'
-            ? `Finde den Buchstaben ${target.phonetic}!`
-            : `${target.phonetic} harfini bulup trene tak!`,
-          trainWagons: [{ isSlot: true }],
-          options
-        };
-      }
-
-      // 9. PURE VOICE LETTER FIND
-      if (type === 'letter_find') {
-        const pool = spec.easy ? LETTER_BANK[lang].slice(0, 8) : LETTER_BANK[lang];
-        const target = pickRandom(pool);
-        const others = pickDistinct(pool, choices - 1, l => l.ch === target.ch);
-        const palette = shuffle(COLORS);
-        const options = shuffle([target, ...others]).map((l, idx) => ({
-          id: l.ch, label: l.ch, colorObj: palette[idx % palette.length],
-          correct: l.ch === target.ch, spoken: l.phonetic
-        }));
-        return {
-          kind: 'letter_find',
-          targetChar: target.ch,
-          promptText: lang === 'de'
-            ? `Finde das ${target.phonetic}!`
-            : `${target.phonetic} harfini bul!`,
-          trainWagons: [{ isSlot: true }],
-          options
-        };
-      }
-
-      // 10. FIRST SOUND EMOJI HUNT (🍎 Elma -> E / 🍎 Apfel -> A)
-      const pool = spec.easy ? LETTER_BANK[lang].slice(0, 8) : LETTER_BANK[lang];
-      const target = pickRandom(pool);
-      const others = pickDistinct(pool, choices - 1, l => l.ch === target.ch);
-      const palette = shuffle(COLORS);
-      const options = shuffle([target, ...others]).map((l, idx) => ({
-        id: l.ch, label: l.ch, colorObj: palette[idx % palette.length],
-        correct: l.ch === target.ch, spoken: l.phonetic
-      }));
-      return {
-        kind: 'letter_word',
-        emoji: target.emoji,
-        word: target.word,
-        targetChar: target.ch,
-        promptText: lang === 'de'
-          ? `${target.word}! Finde das ${target.phonetic}!`
-          : `${target.word}! ${target.phonetic} harfini bul!`,
-        trainWagons: [{ isSlot: true }],
-        options
-      };
-    }
-
-    // =========================================================================
-    // 8. RENDERING UI SCREENS, PROMPT VISUALS & DRAG/TAP ANSWER WAGONS
-    // =========================================================================
-    function syncLabels() {
-      const t = UI_TEXT[state.lang];
-      el.btnLangSwitch.textContent = state.lang === 'de' ? '🇩🇪' : '🇹🇷';
-      el.starCount.textContent = String(state.stars);
-      el.lblAdvTitle.textContent = t.advTitle;
-      el.lblAdvBadge.textContent = t.advBadge(state.maxUnlockedLevel);
-      el.lblColors.textContent = t.colors;
-      el.lblNumbers.textContent = t.numbers;
-      el.lblLetters.textContent = t.letters;
-      el.lblFree.textContent = t.free;
-      el.lblLevelsTitle.textContent = t.levelsTitle;
-      el.lblGarageTitle.textContent = t.garageTitle;
-      el.btnMute.textContent = state.muted ? '🔇' : '🔊';
-      el.btnMute.classList.toggle('btn-off', state.muted);
-      el.btnMusic.classList.toggle('btn-off', !state.musicOn);
-      el.levelPillText.textContent = `${state.currentLevel}/20`;
-    }
-
-    function setScreen(mode) {
-      state.mode = mode;
-      state.busy = false;
-      world.flyingWagon = null;
-      world.slotHighlight = false;
-      cleanupDragGhost();
-
-      el.topBar.classList.toggle('hidden', mode === 'lang');
-      el.screenLang.classList.toggle('hidden', mode !== 'lang');
-      el.screenHub.classList.toggle('hidden', mode !== 'hub');
-      el.btnHome.classList.toggle('hidden', mode === 'hub' || mode === 'lang');
-      el.btnLevelPill.classList.toggle('hidden', mode !== 'adventure');
-
-      const isTask = ['adventure', 'colors', 'numbers', 'letters'].includes(mode);
-      el.taskStage.classList.toggle('hidden', !isTask);
-      el.bottomDock.classList.toggle('hidden', !isTask && mode !== 'free');
-      el.answerRow.classList.toggle('hidden', !isTask);
-      el.freeDock.classList.toggle('hidden', mode !== 'free');
-
-      el.modalLevels.classList.add('hidden');
-      el.modalGarage.classList.add('hidden');
-      el.modalWin.classList.add('hidden');
-
-      world.targetSpeed = getDesiredSpeed();
-      syncLabels();
-    }
-
-    function renderProgressDots() {
-      if (state.mode !== 'adventure') {
-        el.progressDots.classList.add('hidden');
-        return;
-      }
-      el.progressDots.classList.remove('hidden');
-      el.progressDots.innerHTML = '';
-      for (let i = 0; i < state.qPerLevel; i++) {
-        const dot = document.createElement('div');
-        dot.className = 'prog-dot' + (i < state.qIndex ? ' done' : (i === state.qIndex ? ' active' : ''));
-        el.progressDots.appendChild(dot);
-      }
-    }
-
-    function renderPromptVisual(task) {
-      const box = el.promptVisual;
-      box.innerHTML = '';
-
-      if (task.kind === 'color_find') {
-        const dot = document.createElement('div');
-        dot.className = 'pattern-dot';
-        dot.style.width = '56px';
-        dot.style.height = '56px';
-        dot.style.background = task.targetColor.hex;
-        dot.textContent = '★';
-        box.appendChild(dot);
-      } else if (task.kind === 'color_obj') {
-        const em = document.createElement('div');
-        em.className = 'prompt-big-emoji float-slow';
-        em.textContent = task.emoji;
-        em.addEventListener('click', () => {
-          sound.playPop(3);
-          voice.speak(task.promptText, true);
-        });
-        box.appendChild(em);
-      } else if (task.kind === 'pattern') {
-        task.seqColors.forEach(c => {
-          const d = document.createElement('div');
-          d.className = 'pattern-dot';
-          d.style.background = c.hex;
-          box.appendChild(d);
-        });
-        const q = document.createElement('div');
-        q.className = 'pattern-dot pattern-q';
-        q.textContent = '?';
-        box.appendChild(q);
-      } else if (task.kind === 'count') {
-        let tapped = 0;
-        for (let i = 0; i < task.count; i++) {
-          const sp = document.createElement('span');
-          sp.className = 'count-item';
-          sp.textContent = task.emoji;
-          sp.addEventListener('pointerdown', (ev) => {
-            ev.stopPropagation();
-            sound.init();
-            if (!sp.dataset.counted) {
-              sp.dataset.counted = '1';
-              tapped++;
-              sp.classList.add('counted', 'count-bounce');
-              sound.playPop(tapped - 1);
-              voice.speak(NUM_WORDS[state.lang][tapped], true);
-            } else {
-              sound.playPop(i);
-            }
-          });
-          box.appendChild(sp);
-        }
-      } else if (task.kind === 'sequence') {
-        task.seq.forEach(n => {
-          const chip = document.createElement('div');
-          chip.className = 'prompt-seq-chip';
-          chip.textContent = String(n);
-          box.appendChild(chip);
-        });
-        const q = document.createElement('div');
-        q.className = 'prompt-seq-chip missing';
-        q.textContent = '?';
-        box.appendChild(q);
-      } else if (task.kind === 'combo') {
-        const badge = document.createElement('div');
-        badge.className = 'prompt-combo-badge';
-        badge.style.background = task.badgeColor.hex;
-        badge.textContent = task.badgeLabel;
-        box.appendChild(badge);
-      } else if (task.kind === 'letter_word') {
-        const em = document.createElement('div');
-        em.className = 'prompt-big-emoji float-slow';
-        em.textContent = task.emoji;
-        em.addEventListener('click', () => {
-          sound.playPop(2);
-          voice.speak(task.promptText, true);
-        });
-        box.appendChild(em);
-      } else if (task.kind === 'letter_find') {
-        const badge = document.createElement('div');
-        badge.className = 'prompt-combo-badge';
-        badge.style.background = 'linear-gradient(180deg, #fbbf24, #ea580c)';
-        badge.textContent = task.targetChar;
-        box.appendChild(badge);
-      } else if (task.kind === 'word_train') {
-        const wrap = document.createElement('div');
-        wrap.className = 'word-prompt-wrap';
-
-        const em = document.createElement('div');
-        em.className = 'word-prompt-emoji float-slow';
-        em.textContent = task.emoji;
-        em.addEventListener('click', () => {
-          sound.init();
-          sound.playPop(2);
-          const curCh = task.letters[Math.min(task.stepIndex, task.letters.length - 1)];
-          voice.speak(UI_TEXT[state.lang].wordRepeat(task.spokenWord, letterPhonetic(curCh)), true);
-        });
-        wrap.appendChild(em);
-
-        const tilesRow = document.createElement('div');
-        tilesRow.className = 'word-tiles';
-        task.letters.forEach((ch, idx) => {
-          const tile = document.createElement('div');
-          if (idx < task.stepIndex) {
-            tile.className = 'word-tile done';
-          } else if (idx === task.stepIndex) {
-            tile.className = 'word-tile current';
-            tile.addEventListener('click', () => {
-              sound.init();
-              sound.playPop(4);
-              voice.speak(letterPhonetic(ch), true);
-            });
-          } else {
-            tile.className = 'word-tile upcoming';
-          }
-          tile.textContent = ch;
-          tilesRow.appendChild(tile);
-        });
-        wrap.appendChild(tilesRow);
-        box.appendChild(wrap);
-      }
-    }
-
-    // ---- Drag & Tap Handler for Answer Wagons ----
-    let dragState = null;
-
-    function cleanupDragGhost() {
-      if (dragState && dragState.ghost && dragState.ghost.parentNode) {
-        dragState.ghost.parentNode.removeChild(dragState.ghost);
-      }
-      if (dragState && dragState.btn) {
-        dragState.btn.classList.remove('dragging-source');
-      }
-      dragState = null;
-      world.slotHighlight = false;
-    }
-
-    function renderAnswerWagons(task) {
-      el.answerRow.innerHTML = '';
-      task.options.forEach((opt, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'answer-wagon pop-in';
-        btn.style.background = `linear-gradient(180deg, ${opt.colorObj.hex}, ${opt.colorObj.dark})`;
-        btn.style.animationDelay = `${idx * 0.06}s`;
-        btn.dataset.correct = opt.correct ? '1' : '0';
-        btn.textContent = opt.label;
-
-        btn.addEventListener('pointerdown', (e) => {
-          if (state.busy || world.tunnelActive) return;
-          e.preventDefault();
-          sound.init();
-          sound.playPop(idx);
-          try { btn.setPointerCapture(e.pointerId); } catch (err) {}
-
-          dragState = {
-            pointerId: e.pointerId,
-            opt,
-            btn,
-            startX: e.clientX,
-            startY: e.clientY,
-            moved: false,
-            ghost: null
-          };
-        });
-
-        btn.addEventListener('pointermove', (e) => {
-          if (!dragState || dragState.pointerId !== e.pointerId) return;
-          const dist = Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY);
-          if (!dragState.moved && dist > 12) {
-            dragState.moved = true;
-            btn.classList.add('dragging-source');
-            const ghost = document.createElement('div');
-            ghost.id = 'dragGhost';
-            ghost.className = 'answer-wagon';
-            ghost.style.background = btn.style.background;
-            ghost.textContent = opt.label;
-            document.body.appendChild(ghost);
-            dragState.ghost = ghost;
-          }
-          if (dragState.ghost) {
-            dragState.ghost.style.left = `${e.clientX}px`;
-            dragState.ghost.style.top = `${e.clientY}px`;
-            const slot = world.dropSlotRect;
-            if (slot) {
-              const nearSlot = Math.hypot(
-                e.clientX - (slot.x + slot.w / 2),
-                e.clientY - (slot.y + slot.h / 2)
-              ) < 120 || e.clientY < getRailY() + 25;
-              world.slotHighlight = nearSlot;
-            }
-          }
-        });
-
-        const finishPointer = (e, cancelled) => {
-          if (!dragState || dragState.pointerId !== e.pointerId) return;
-          const ds = dragState;
-          const wasMoved = ds.moved;
-          const dropX = e.clientX;
-          const dropY = e.clientY;
-          cleanupDragGhost();
-          if (cancelled || state.busy) return;
-
-          if (!wasMoved) {
-            // Simple child-friendly single tap -> immediately launch/check!
-            const r = btn.getBoundingClientRect();
-            evaluateAnswer(ds.opt, btn, r.left + r.width / 2, r.top + r.height / 2);
-          } else {
-            // Dropped near train / upper area -> evaluate!
-            const slot = world.dropSlotRect;
-            const hitTrain = (slot && Math.hypot(dropX - (slot.x + slot.w / 2), dropY - (slot.y + slot.h / 2)) < 140)
-              || dropY < getRailY() + 30;
-            if (hitTrain) {
-              evaluateAnswer(ds.opt, btn, dropX, dropY);
-            } else {
-              // Dropped back in tray -> just speak it so child can listen
-              voice.speak(ds.opt.spoken, true);
-            }
-          }
-        };
-
-        btn.addEventListener('pointerup', (e) => finishPointer(e, false));
-        btn.addEventListener('pointercancel', (e) => finishPointer(e, true));
-
-        el.answerRow.appendChild(btn);
-      });
-    }
-
-    function evaluateAnswer(opt, btn, startX, startY) {
-      if (state.busy) return;
-      if (opt.correct) {
-        state.busy = true;
-        btn.style.visibility = 'hidden';
-        const m = getTrainMetrics(world.taskWagons.length);
-        const slot = world.dropSlotRect || { x: world.w * 0.45, y: m.railY - 70, w: 86, h: 68 };
-
-        voice.speak(opt.spoken, true);
-        world.flyingWagon = {
-          sx: startX,
-          sy: startY,
-          tx: slot.x + slot.w / 2,
-          ty: slot.y + slot.h / 2,
-          targetScale: m.scale,
-          progress: 0,
-          cfg: { label: opt.label, colorObj: opt.colorObj },
-          onArrive: () => onAnswerAttached(opt, slot)
-        };
-      } else {
-        // Gentle, encouraging feedback (never harsh!)
-        state.wrongTries++;
-        sound.playBoing();
-        btn.classList.remove('wobble');
-        void btn.offsetWidth;
-        btn.classList.add('wobble');
-        voice.speak(UI_TEXT[state.lang].tryAgain(opt.spoken), true);
-
-        // After 1 wrong try, softly glow the right wagon golden to guide the 5-year-old
-        if (state.wrongTries >= 1) {
-          const correctBtn = el.answerRow.querySelector('[data-correct="1"]');
-          if (correctBtn) correctBtn.classList.add('hint-glow');
-        }
-      }
-    }
-
-    function onAnswerAttached(opt, slot) {
-      sound.playAttach();
-      const idx = world.taskWagons.findIndex(w => w.isSlot);
-      if (idx !== -1) {
-        world.taskWagons[idx] = { label: opt.label, colorObj: opt.colorObj, hop: 1 };
-      }
-      spawnConfetti(slot.x + slot.w / 2, slot.y + slot.h / 2, 26);
-
-      const task = state.currentTask;
-
-      // Multi-wagon Word Train: advance letter-by-letter until the entire word is loaded!
-      if (task && task.kind === 'word_train') {
-        task.stepIndex++;
-        const L = task.letters.length;
-
-        if (task.stepIndex < L) {
-          // Unlock the next wagon in left-to-right order
-          const nextWagonIdx = L - 1 - task.stepIndex;
-          if (world.taskWagons[nextWagonIdx]) {
-            world.taskWagons[nextWagonIdx] = { isSlot: true };
-          }
-          const nextChar = task.letters[task.stepIndex];
-          const nextSound = letterPhonetic(nextChar);
-          const isLast = task.stepIndex === L - 1;
-
-          task.options = buildWordStepOptions(nextChar, task.choiceCount);
-          task.promptText = UI_TEXT[state.lang].wordRepeat(task.spokenWord, nextSound);
-          state.wrongTries = 0;
-
-          renderPromptVisual(task);
-          setTimeout(() => {
-            if (state.currentTask !== task) return;
-            renderAnswerWagons(task);
-            state.busy = false;
-            voice.speak(
-              isLast ? UI_TEXT[state.lang].wordLast(nextSound) : UI_TEXT[state.lang].wordNext(nextSound),
-              true
-            );
-          }, 320);
-          return;
-        }
-
-        // All wagons of the word are now loaded! Celebrate with a left-to-right hop wave!
-        renderPromptVisual(task);
-        el.answerRow.innerHTML = '';
-        state.stars += 2;
-        persistSave();
-        syncLabels();
-
-        for (let step = 0; step < L; step++) {
-          const wIdx = L - 1 - step;
-          setTimeout(() => {
-            if (world.taskWagons[wIdx]) world.taskWagons[wIdx].hop = 1;
-            sound.playPop(step);
-          }, 200 + step * 210);
-        }
-
-        const waveDoneMs = 260 + L * 210;
-        setTimeout(() => {
-          hopTrain(true);
-          sound.playSuccess();
-          spawnConfetti(world.w * 0.5, getRailY() - 60, 44);
-          voice.speak(UI_TEXT[state.lang].wordDone(task.spokenWord, pickRandom(UI_TEXT[state.lang].great)), true);
-          world.targetSpeed = 4.2;
-        }, waveDoneMs);
-
-        setTimeout(() => {
-          advanceAfterTaskComplete();
-        }, waveDoneMs + 1500);
-        return;
-      }
-
-      // Standard single-wagon task completion
-      hopTrain(false);
-      state.stars += 1;
-      persistSave();
-      syncLabels();
-
-      setTimeout(() => {
-        sound.playSuccess();
-        voice.speak(pickRandom(UI_TEXT[state.lang].great));
-        world.targetSpeed = 3.8;
-      }, 220);
-
-      setTimeout(() => {
-        advanceAfterTaskComplete();
-      }, 1350);
-    }
-
-    function advanceAfterTaskComplete() {
-      state.qIndex++;
-      if (state.mode === 'adventure') {
-        if (state.qIndex >= state.qPerLevel) {
-          finishAdventureLevel();
-        } else {
-          loadNextQuestion();
-        }
-      } else {
-        // Endless category modes: real mountain tunnel every 2 questions!
-        if (state.qIndex % 2 === 0) {
-          triggerTunnel(() => loadNextQuestion(), true);
-        } else {
-          loadNextQuestion();
-        }
-      }
-    }
-
-    function finishAdventureLevel() {
-      const lv = state.currentLevel;
-      const earned = state.wrongTries === 0 ? 3 : (state.wrongTries === 1 ? 2 : 1);
-      state.levelStars[lv] = Math.max(state.levelStars[lv] || 0, earned);
-      if (lv >= state.maxUnlockedLevel && lv < 20) {
-        state.maxUnlockedLevel = lv + 1;
-      }
-      persistSave();
-      syncLabels();
-
-      // Drive through a real mountain tunnel into a new biome, then pop victory modal!
-      triggerTunnel(() => {
-        sound.playFanfare();
-        spawnConfetti(world.w * 0.5, world.h * 0.35, 50);
-        el.winStars.textContent = '⭐'.repeat(earned);
-        el.winTitle.textContent = pickRandom(UI_TEXT[state.lang].winPraise);
-        el.winBadge.textContent = lv === 20 ? '👑🏆🚂' : '🎉🚂🌈';
-        el.btnWinNext.classList.toggle('hidden', lv >= 20);
-        el.modalWin.classList.remove('hidden');
-        voice.speak(el.winTitle.textContent, true);
-        state.busy = false;
-      }, true);
-    }
-
-    function loadNextQuestion() {
-      state.wrongTries = 0;
-      state.busy = false;
-      world.targetSpeed = 0.25;
-
-      let spec;
-      if (state.mode === 'adventure') {
-        spec = LEVELS[Math.max(0, Math.min(LEVELS.length - 1, state.currentLevel - 1))];
-      } else if (state.mode === 'colors') {
-        spec = { type: pickRandom(['color_find', 'color_obj', 'pattern']), choices: 3 };
-      } else if (state.mode === 'numbers') {
-        spec = { type: pickRandom(['count', 'sequence', 'combo_num']), min: 1, max: 8, choices: 3 };
-      } else {
-        // Kelime Treni / Wörter-Zug: start easy with 3-letter words, then mix all storybook & friend words!
-        spec = state.qIndex === 0
-          ? { type: 'word_train', easy: true, choices: 2 }
-          : { type: 'word_train', choices: 3 };
-      }
-
-      const task = buildTask(spec);
-      state.currentTask = task;
-      world.taskWagons = task.trainWagons.map(w => ({ ...w }));
-
-      renderProgressDots();
-      renderPromptVisual(task);
-      renderAnswerWagons(task);
-
-      setTimeout(() => {
-        if (state.currentTask === task && ['adventure', 'colors', 'numbers', 'letters'].includes(state.mode)) {
-          voice.speak(task.promptText);
-        }
-      }, 240);
-    }
-
-    function startAdventureLevel(lvNum) {
-      state.currentLevel = Math.max(1, Math.min(20, lvNum));
-      state.qIndex = 0;
-      setScreen('adventure');
-      loadNextQuestion();
-    }
-
-    function startCategoryMode(mode) {
-      state.qIndex = 0;
-      setScreen(mode);
-      loadNextQuestion();
-    }
-
-    // =========================================================================
-    // 9. FREE PLAY SANDBOX MODE
-    // =========================================================================
-    function renderFreeTray() {
-      el.freeTileTray.innerHTML = '';
-      const tiles = FREE_TILES[state.lang];
-      tiles.forEach((lbl, idx) => {
-        const col = COLORS[idx % COLORS.length];
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'free-tile';
-        btn.style.background = `linear-gradient(180deg, ${col.hex}, ${col.dark})`;
-        btn.textContent = lbl;
-        btn.addEventListener('click', () => {
-          sound.init();
-          sound.playAttach();
-          speakTileLabel(lbl);
-          if (state.freeWagons.length >= 7) state.freeWagons.shift();
-          state.freeWagons.push({ label: lbl, colorObj: col, hop: 1 });
-          hopTrain(false);
-        });
-        el.freeTileTray.appendChild(btn);
-      });
-    }
-
-    function startFreePlay() {
-      setScreen('free');
-      renderFreeTray();
-      updateFreeSpeedBtn();
-      hopTrain(true);
-    }
-
-    function updateFreeSpeedBtn() {
-      el.btnFreeSpeed.textContent = ['🛑', '🐢', '🚂', '🐇'][state.freeSpeedIdx] || '🐢';
-      world.targetSpeed = getDesiredSpeed();
-    }
-
-    // =========================================================================
-    // 10. MODALS: 20-LEVEL MAP & GARAGE
-    // =========================================================================
-    function openLevelsModal() {
-      sound.init();
-      sound.playPop(2);
-      el.levelsGrid.innerHTML = '';
-      LEVELS.forEach(lv => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        const isUnlocked = lv.id <= state.maxUnlockedLevel;
-        const stars = state.levelStars[lv.id] || 0;
-        let cls = 'level-node ';
-        if (!isUnlocked) cls += 'locked';
-        else if (stars > 0) cls += 'completed';
-        else if (lv.id === state.maxUnlockedLevel) cls += 'current';
-        else cls += 'unlocked';
-        btn.className = cls;
-
-        btn.innerHTML = `
-          <span class="level-ico">${isUnlocked ? lv.ico : '🔒'}</span>
-          <span class="level-num">${lv.id}</span>
-          <span class="level-stars">${stars > 0 ? '⭐'.repeat(stars) : (isUnlocked ? '•••' : '')}</span>
-        `;
-        btn.addEventListener('click', () => {
-          sound.init();
-          if (isUnlocked) {
-            sound.playPop(4);
-            startAdventureLevel(lv.id);
-          } else {
-            sound.playBoing();
-          }
-        });
-        el.levelsGrid.appendChild(btn);
-      });
-      el.modalLevels.classList.remove('hidden');
-    }
-
-    function openGarageModal() {
-      sound.init();
-      sound.playPop(3);
-      const t = UI_TEXT[state.lang];
-      el.garageGrid.innerHTML = '';
-
-      TRAINS.forEach(tr => {
-        const unlocked = state.stars >= tr.cost;
-        const selected = state.trainId === tr.id;
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'garage-item' + (selected ? ' selected' : '');
-        const name = state.lang === 'de' ? tr.de : tr.tr;
-        const statusHtml = selected
-          ? `<span class="garage-status" style="background:#dcfce7;color:#15803d;">${t.selected}</span>`
-          : (unlocked
-              ? `<span class="garage-status" style="background:#e0f2fe;color:#0369a1;">${t.use}</span>`
-              : `<span class="garage-status" style="background:#fef3c7;color:#92400e;">🔒 ⭐ ${tr.cost}</span>`);
-
-        card.innerHTML = `
-          <div class="garage-swatch" style="background:linear-gradient(180deg,${tr.body},${tr.dark});">🚂</div>
-          <div class="garage-name">${name}</div>
-          ${statusHtml}
-        `;
-        card.addEventListener('click', () => {
-          sound.init();
-          if (unlocked) {
-            state.trainId = tr.id;
-            persistSave();
-            sound.playSuccess();
-            hopTrain(true);
-            spawnConfetti(world.w * 0.5, getRailY() - 50, 26);
-            openGarageModal();
-          } else {
-            sound.playBoing();
-          }
-        });
-        el.garageGrid.appendChild(card);
-      });
-      el.modalGarage.classList.remove('hidden');
-    }
-
-    // =========================================================================
-    // 11. MOBILE FULLSCREEN, WAKE LOCK & ANTI-PULL-TO-REFRESH GUARDS
-    // =========================================================================
-    let toastTimer = null;
-    let wakeLockSentinel = null;
-
-    function showToast(msg) {
-      el.toastBox.textContent = msg;
-      el.toastBox.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.toastBox.classList.add('hidden'), 4600);
-    }
-
-    function isFullscreen() {
-      return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
-    }
-
-    function updateFsIcons() {
-      const active = isFullscreen();
-      el.iconFsEnter.classList.toggle('hidden', active);
-      el.iconFsExit.classList.toggle('hidden', !active);
-    }
-
-    async function requestWakeLock() {
-      try {
-        if ('wakeLock' in navigator && !wakeLockSentinel) {
-          wakeLockSentinel = await navigator.wakeLock.request('screen');
-          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
-        }
-      } catch (e) {}
-    }
-
-    async function toggleFullscreen() {
-      sound.init();
-      sound.playPop(3);
-      requestWakeLock();
-
-      const docEl = document.documentElement;
-      const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
-      const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-
-      if (!req) {
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        if (state.lang === 'de') {
-          showToast(isIOS
-            ? '📱 Für echtes Vollbild auf dem iPhone: Teilen ⬆️ → „Zum Home-Bildschirm“!'
-            : '📱 Tipp: Im Browser-Menü „Zum Startbildschirm hinzufügen“ wählen!');
-        } else {
-          showToast(isIOS
-            ? '📱 iPhone’da tam ekran uygulama gibi açmak için: Paylaş ⬆️ → “Ana Ekrana Ekle”!'
-            : '📱 Tam ekran uygulama gibi açmak için tarayıcı menüsünden “Ana Ekrana Ekle” seç!');
-        }
-        return;
-      }
-
-      try {
-        if (isFullscreen()) {
-          if (exit) await exit.call(document);
-        } else {
-          await req.call(docEl, { navigationUI: 'hide' }).catch(() => req.call(docEl));
-        }
-      } catch (e) {
-        showToast(state.lang === 'de'
-          ? '📱 Im Browser-Menü „Zum Startbildschirm hinzufügen“ für Vollbild!'
-          : '📱 Tarayıcı menüsünden “Ana Ekrana Ekle” ile tam ekran açabilirsin!');
-      }
-      setTimeout(() => { updateFsIcons(); resizeCanvas(); }, 150);
-    }
-
+// ... existing code ...
     document.addEventListener('fullscreenchange', () => { updateFsIcons(); resizeCanvas(); });
     document.addEventListener('webkitfullscreenchange', () => { updateFsIcons(); resizeCanvas(); });
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && state.mode !== 'lang') requestWakeLock();
-    });
-
-    // Prevent pull-to-refresh, rubber-banding, and accidental context menus on mobile
-    document.addEventListener('touchmove', (e) => {
-      if (e.target && e.target.closest && e.target.closest('.scrollable-area')) {
-        return;
+      if (document.visibilityState === 'visible') {
+        sound.resumeFromBackground();
+        if (state.mode !== 'lang') requestWakeLock();
+      } else {
+        sound.pauseForBackground();
+        voice.cancel();
       }
-      e.preventDefault();
-    }, { passive: false });
-
-    document.addEventListener('contextmenu', (e) => e.preventDefault());
-    document.addEventListener('gesturestart', (e) => e.preventDefault());
-    window.addEventListener('blur', cleanupDragGhost);
-
-    // =========================================================================
-    // 12. WIRE ALL BUTTON EVENTS
-    // =========================================================================
+    });
+// ... existing code ...
     function chooseLanguage(lang) {
       state.lang = lang;
       persistSave();
@@ -4088,126 +919,6 @@
       requestWakeLock();
       setScreen('hub');
       hopTrain(true);
-      voice.speak(UI_TEXT[lang].welcome, true);
+      setTimeout(() => voice.speak(UI_TEXT[lang].welcome, true), 420);
     }
-
-    el.chooseTR.addEventListener('click', () => chooseLanguage('tr'));
-    el.chooseDE.addEventListener('click', () => chooseLanguage('de'));
-
-    el.btnHome.addEventListener('click', () => {
-      sound.init();
-      sound.playPop(1);
-      voice.cancel();
-      setScreen('hub');
-    });
-
-    el.btnLevelPill.addEventListener('click', openLevelsModal);
-    el.btnGarage.addEventListener('click', openGarageModal);
-    el.btnCloseLevels.addEventListener('click', () => { sound.playPop(0); el.modalLevels.classList.add('hidden'); });
-    el.btnCloseGarage.addEventListener('click', () => { sound.playPop(0); el.modalGarage.classList.add('hidden'); });
-
-    el.modalLevels.addEventListener('click', (e) => { if (e.target === el.modalLevels) el.modalLevels.classList.add('hidden'); });
-    el.modalGarage.addEventListener('click', (e) => { if (e.target === el.modalGarage) el.modalGarage.classList.add('hidden'); });
-
-    el.btnFullscreen.addEventListener('click', toggleFullscreen);
-    el.btnLangFullscreen.addEventListener('click', toggleFullscreen);
-    el.toastBox.addEventListener('click', () => el.toastBox.classList.add('hidden'));
-
-    el.btnMusic.addEventListener('click', () => {
-      sound.init();
-      sound.setMusic(!state.musicOn);
-      sound.playPop(2);
-      syncLabels();
-    });
-
-    el.btnMute.addEventListener('click', () => {
-      sound.init();
-      sound.setMuted(!state.muted);
-      if (state.muted) voice.cancel();
-      else sound.playPop(4);
-      syncLabels();
-    });
-
-    el.btnLangSwitch.addEventListener('click', () => {
-      sound.init();
-      state.lang = state.lang === 'tr' ? 'de' : 'tr';
-      persistSave();
-      sound.playPop(5);
-      syncLabels();
-      if (state.mode === 'free') {
-        renderFreeTray();
-      } else if (['adventure', 'colors', 'numbers', 'letters'].includes(state.mode)) {
-        loadNextQuestion();
-      } else {
-        voice.speak(state.lang === 'de' ? 'Deutsch!' : 'Türkçe!', true);
-      }
-    });
-
-    // Hub mode buttons
-    el.btnModeAdventure.addEventListener('click', openLevelsModal);
-    el.btnModeColors.addEventListener('click', () => { sound.init(); sound.playPop(2); startCategoryMode('colors'); });
-    el.btnModeNumbers.addEventListener('click', () => { sound.init(); sound.playPop(3); startCategoryMode('numbers'); });
-    el.btnModeLetters.addEventListener('click', () => { sound.init(); sound.playPop(4); startCategoryMode('letters'); });
-    el.btnModeFree.addEventListener('click', () => { sound.init(); sound.playPop(5); startFreePlay(); });
-
-    // Task repeat voice button
-    el.btnRepeatPrompt.addEventListener('click', () => {
-      sound.init();
-      sound.playPop(3);
-      if (state.currentTask) voice.speak(state.currentTask.promptText, true);
-    });
-
-    // Level complete buttons
-    el.btnWinMap.addEventListener('click', () => {
-      el.modalWin.classList.add('hidden');
-      openLevelsModal();
-    });
-    el.btnWinNext.addEventListener('click', () => {
-      sound.init();
-      sound.playPop(5);
-      el.modalWin.classList.add('hidden');
-      startAdventureLevel(Math.min(20, state.currentLevel + 1));
-    });
-
-    // Free Play Controls
-    el.btnFreeWhistle.addEventListener('click', () => { sound.init(); hopTrain(true); });
-    el.btnFreeSpeed.addEventListener('click', () => {
-      sound.init();
-      state.freeSpeedIdx = (state.freeSpeedIdx + 1) % 4;
-      sound.playPop(state.freeSpeedIdx);
-      updateFreeSpeedBtn();
-    });
-    el.btnFreeTunnel.addEventListener('click', () => {
-      sound.init();
-      triggerTunnel(null, true);
-    });
-    el.btnFreeRead.addEventListener('click', () => {
-      sound.init();
-      if (!state.freeWagons.length) { hopTrain(true); return; }
-      state.freeWagons.forEach((w, idx) => {
-        setTimeout(() => {
-          if (state.mode !== 'free') return;
-          w.hop = 1;
-          sound.playPop(idx);
-          speakTileLabel(w.label);
-        }, idx * 720);
-      });
-    });
-    el.btnFreeClear.addEventListener('click', () => {
-      sound.init();
-      sound.playBoing();
-      state.freeWagons = [];
-      voice.speak(UI_TEXT[state.lang].freeClear, true);
-    });
-
-    // =========================================================================
-    // 13. BOOTSTRAP
-    // =========================================================================
-    syncLabels();
-    updateFsIcons();
-    resizeCanvas();
-    requestAnimationFrame(animate);
-  })();
-  </script>
-</body>
-</html>
+// ... existing code ...
